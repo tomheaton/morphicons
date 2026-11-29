@@ -26,11 +26,12 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "node scripts/generate-docs.ts && tsdown",
     "dev": "tsdown --watch",
     "test": "vitest run",
     "typecheck": "tsc",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm build",
+    "generate:docs": "node scripts/generate-docs.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@morphicons/core": "workspace:*",
+    "@types/node": "^26.6.11",
     "morphicons": "workspace:*",
     "tsdown": "^0.23.7",
     "typescript": "^7.0.2",

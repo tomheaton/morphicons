@@ -3,6 +3,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import * as icons from "morphicons/icons";
 import { describe, expect, test } from "vitest";
 import { TAGS } from "./catalog";
+import { docs } from "./docs";
 import { createServer } from "./server";
 
 async function connect(): Promise<Client> {
@@ -63,5 +64,33 @@ describe("get_icon", () => {
       arguments: { name: "nope" },
     });
     expect(result.isError).toBe(true);
+  });
+});
+
+describe("search_docs", () => {
+  test("returns the matching section with its path", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "search_docs",
+      arguments: { query: "install" },
+    });
+    expect(textOf(result)).toContain("(/docs#install)");
+    expect(textOf(result)).toContain("pnpm add morphicons");
+  });
+
+  test("lists the pages when nothing matches", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "search_docs",
+      arguments: { query: "zzz" },
+    });
+    expect(textOf(result)).toContain("Pages: ");
+  });
+});
+
+describe("docs index", () => {
+  test("matches the docs site's pages", async () => {
+    const { buildDocsIndex } = await import("../scripts/generate-docs");
+    expect(docs).toEqual(await buildDocsIndex());
   });
 });

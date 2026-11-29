@@ -1,0 +1,68 @@
+[
+  {
+    "page": "Introduction",
+    "heading": "Introduction",
+    "path": "/docs",
+    "text": "Icons with variants, weights and motion, for every framework.\n\nmorphicons aims to bring the ideas behind Apple's [SF Symbols](https://developer.apple.com/sf-symbols/) to every platform: one icon set with consistent variants, weights, rendering modes and animations, usable from React, React Native, Vue, Svelte or plain HTML.\n\nThe engine is plain TypeScript with no DOM or framework dependency.\nIt turns icon data and options into path data, and each framework entry point only has to draw that path."
+  },
+  {
+    "page": "Introduction",
+    "heading": "Install",
+    "path": "/docs#install",
+    "text": "```bash\npnpm add morphicons\n```"
+  },
+  {
+    "page": "Introduction",
+    "heading": "Status",
+    "path": "/docs#status",
+    "text": "morphicons is early.\nToday it has 20 icons from Bootstrap Icons, each with an outline and a filled form and circle and square enclosures, in React and as plain SVG markup.\nWeights, rendering modes, effects and morphing between icons are next."
+  },
+  {
+    "page": "Usage",
+    "heading": "Usage",
+    "path": "/docs/usage",
+    "text": "Render icons in React or as plain SVG markup.\n\nIcons are data you import, so bundlers only include the icons you use."
+  },
+  {
+    "page": "Usage",
+    "heading": "Variants",
+    "path": "/docs/usage#variants",
+    "text": "Every icon has an outline and a filled form, and can sit in a circle or a square.\nA filled enclosure cuts the icon out, so it reads on any background."
+  },
+  {
+    "page": "Usage",
+    "heading": "React",
+    "path": "/docs/usage#react",
+    "text": "```tsx\nimport { sun } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react\";\n\n```\n\n| Prop | Description |\n| --- | --- |\n| `icon` | The icon to draw. |\n| `fill` | Use the filled form. With an enclosure, the icon is cut out of a filled enclosure. |\n| `enclosure` | `\"circle\"` or `\"square\"`. |\n| `size` | Width and height. Defaults to `24`. |\n| `color` | Defaults to `currentColor`. |\n| `label` | Accessible name. Without one, the icon is hidden from assistive technology. |\n\nOther `<svg>` attributes pass through."
+  },
+  {
+    "page": "Usage",
+    "heading": "Plain SVG",
+    "path": "/docs/usage#plain-svg",
+    "text": "For server rendering, plain HTML or sprite sheets, resolve the icon and render it to a string:\n\n```ts\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { moon } from \"morphicons/icons\";\n\nconst markup = toSVG(resolveIcon(moon, { enclosure: \"square\" }), { size: 32 });\n```"
+  },
+  {
+    "page": "MCP server",
+    "heading": "MCP server",
+    "path": "/docs/mcp",
+    "text": "Let AI coding agents search icons and get their SVG and code.\n\nmorphicons has a public [Model Context Protocol](https://modelcontextprotocol.io) server.\nAgents such as Claude Code, Cursor and VS Code can use it to find the right icon, look up the docs and write the code.\nIt is read-only and needs no account or key."
+  },
+  {
+    "page": "MCP server",
+    "heading": "Tools",
+    "path": "/docs/mcp#tools",
+    "text": "| Tool | Input | Returns |\n| --- | --- | --- |\n| `search_icons` | `query`, and optionally `limit` (up to 50) | Matching icon names and their tags. |\n| `get_icon` | `name`, and optionally `fill` and `enclosure` | The icon's SVG markup and React usage code. |\n| `search_docs` | `query`, and optionally `limit` (up to 10) | Matching sections of these docs, with their text and path. |"
+  },
+  {
+    "page": "MCP server",
+    "heading": "Hosted",
+    "path": "/docs/mcp#hosted",
+    "text": "The server runs at the `/mcp` path of this site, over Streamable HTTP.\nAdd it to Claude Code with:\n\n```bash\nclaude mcp add --transport http morphicons https://<this site>/mcp\n```"
+  },
+  {
+    "page": "MCP server",
+    "heading": "Local",
+    "path": "/docs/mcp#local",
+    "text": "To run it on your machine over stdio, use the npm package:\n\n```bash\nclaude mcp add morphicons -- npx -y morphicons-mcp\n```\n\nFor other clients, add the same command to their MCP settings:\n\n```json\n{\n  \"mcpServers\": {\n    \"morphicons\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"morphicons-mcp\"]\n    }\n  }\n}\n```"
+  }
+]

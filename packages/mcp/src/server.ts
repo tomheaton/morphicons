@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { type Enclosure, resolveIcon, toSVG } from "@morphicons/core";
 import { z } from "zod";
 import { catalog, searchCatalog } from "./catalog";
+import { docs, searchDocs } from "./docs";
 
 const text = (value: string) => ({
   content: [{ type: "text" as const, text: value }],
@@ -71,6 +72,35 @@ export function createServer(): McpServer {
       }
       const svg = toSVG(resolveIcon(entry.icon, { fill, enclosure }));
       return text(`SVG:\n${svg}\n\nReact:\n${usage(name, fill, enclosure)}`);
+    },
+  );
+
+  server.registerTool(
+    "search_docs",
+    {
+      title: "Search docs",
+      description:
+        "Search the morphicons docs, such as 'install', 'React props' or 'enclosure'. Returns matching sections with their text and docs path.",
+      inputSchema: {
+        query: z.string().min(1).max(200),
+        limit: z.number().int().min(1).max(10).default(3),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ query, limit }) => {
+      const results = searchDocs(query, limit);
+      if (results.length === 0) {
+        const pages = [...new Set(docs.map((section) => section.page))];
+        return text(`No docs match "${query}". Pages: ${pages.join(", ")}`);
+      }
+      return text(
+        results
+          .map(
+            ({ page, heading, path, text: body }) =>
+              `## ${page}: ${heading} (${path})\n\n${body}`,
+          )
+          .join("\n\n---\n\n"),
+      );
     },
   );
 

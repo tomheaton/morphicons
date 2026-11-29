@@ -10,6 +10,7 @@ claude mcp add morphicons -- npx -y morphicons-mcp
 
 - `search_icons`: find icons by name or meaning, such as "settings" or "dark mode".
 - `get_icon`: get an icon's SVG and usage code, with optional `fill` and `enclosure`.
+- `search_docs`: search the docs site. The index is generated from `apps/www/content/docs` when the package builds, and a test fails if it's out of date.
 
 ## Hosting it
 

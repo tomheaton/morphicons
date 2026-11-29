@@ -308,6 +308,9 @@ importers:
       '@morphicons/core':
         specifier: workspace:*
         version: link:../core
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       morphicons:
         specifier: workspace:*
         version: link:../morphicons

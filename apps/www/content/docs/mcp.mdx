@@ -4,7 +4,7 @@ description: Let AI coding agents search icons and get their SVG and code.
 ---
 
 morphicons has a public [Model Context Protocol](https://modelcontextprotocol.io) server.
-Agents such as Claude Code, Cursor and VS Code can use it to find the right icon and write the code for it.
+Agents such as Claude Code, Cursor and VS Code can use it to find the right icon, look up the docs and write the code.
 It is read-only and needs no account or key.
 
 ## Tools
@@ -13,6 +13,7 @@ It is read-only and needs no account or key.
 | --- | --- | --- |
 | `search_icons` | `query`, and optionally `limit` (up to 50) | Matching icon names and their tags. |
 | `get_icon` | `name`, and optionally `fill` and `enclosure` | The icon's SVG markup and React usage code. |
+| `search_docs` | `query`, and optionally `limit` (up to 10) | Matching sections of these docs, with their text and path. |
 
 ## Hosted
 
