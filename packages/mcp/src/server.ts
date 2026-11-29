@@ -1,5 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { type Enclosure, resolveIcon, toSVG } from "@morphicons/core";
+import {
+  type Enclosure,
+  resolveIcon,
+  toSVG,
+  WEIGHTS,
+  type Weight,
+} from "@morphicons/core";
 import { z } from "zod";
 import { catalog, searchCatalog } from "./catalog";
 import { docs, searchDocs } from "./docs";
@@ -8,9 +14,15 @@ const text = (value: string) => ({
   content: [{ type: "text" as const, text: value }],
 });
 
-const usage = (name: string, fill: boolean, enclosure?: Enclosure): string => {
+const usage = (
+  name: string,
+  fill: boolean,
+  enclosure?: Enclosure,
+  weight?: Weight,
+): string => {
   const props = [`icon={${name}}`];
   if (enclosure) props.push(`enclosure="${enclosure}"`);
+  if (weight && weight !== "regular") props.push(`weight="${weight}"`);
   if (fill) props.push("fill");
   return [
     `import { ${name} } from "morphicons/icons";`,
@@ -54,15 +66,18 @@ export function createServer(): McpServer {
     {
       title: "Get icon",
       description:
-        "Get an icon's SVG markup and React usage code. Every icon has an outline and a filled form, and can sit in a circle or square enclosure.",
+        "Get an icon's SVG markup and React usage code. Every icon has an outline and a filled form, nine weights from ultralight to black, and can sit in a circle or square enclosure.",
       inputSchema: {
         name: z.string().max(50),
         fill: z.boolean().default(false),
         enclosure: z.enum(["circle", "square"]).optional(),
+        weight: z
+          .enum(Object.keys(WEIGHTS) as [Weight, ...Weight[]])
+          .default("regular"),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async ({ name, fill, enclosure }) => {
+    async ({ name, fill, enclosure, weight }) => {
       const entry = catalog.find((candidate) => candidate.name === name);
       if (!entry) {
         return {
@@ -70,8 +85,10 @@ export function createServer(): McpServer {
           isError: true,
         };
       }
-      const svg = toSVG(resolveIcon(entry.icon, { fill, enclosure }));
-      return text(`SVG:\n${svg}\n\nReact:\n${usage(name, fill, enclosure)}`);
+      const svg = toSVG(resolveIcon(entry.icon, { fill, enclosure, weight }));
+      return text(
+        `SVG:\n${svg}\n\nReact:\n${usage(name, fill, enclosure, weight)}`,
+      );
     },
   );
 

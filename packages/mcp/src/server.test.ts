@@ -51,7 +51,7 @@ describe("get_icon", () => {
       name: "get_icon",
       arguments: { name: "sun", fill: true, enclosure: "circle" },
     });
-    expect(textOf(result)).toContain(`fill-rule="evenodd"`);
+    expect(textOf(result)).toContain(`<mask id=`);
     expect(textOf(result)).toContain(
       `<MorphIcon icon={sun} enclosure="circle" fill />`,
     );

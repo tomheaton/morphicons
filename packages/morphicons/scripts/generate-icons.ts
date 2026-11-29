@@ -1,74 +1,139 @@
-// Generates src/icons.ts from Bootstrap Icons (MIT), https://icons.getbootstrap.com
-// Each icon pairs Bootstrap's outline glyph with its `-fill` glyph.
+// Generates src/icons.ts from Lucide (ISC), https://lucide.dev
+// Each Lucide element becomes a stroked layer with its length measured, so weights, rendering modes and draw effects need nothing at runtime.
+// Lucide has no filled forms, so the table below says how each layer draws when filled and which role it plays.
 // Run with `node scripts/generate-icons.ts` from packages/morphicons.
 
 import { writeFile } from "node:fs/promises";
-import { parsePath, serializePath } from "../../core/src/path.ts";
+import type { FillPaint, IconLayer, Role } from "../../core/src/icon.ts";
+import {
+  isClosed,
+  parsePath,
+  pathLength,
+  serializePath,
+  shapeToPath,
+} from "../../core/src/index.ts";
 
-const VERSION = "1.13.2";
+const VERSION = "1.84.0";
 
-const ICONS = [
-  "sun",
-  "moon",
-  "house",
-  "heart",
-  "star",
-  "bell",
-  "bookmark",
-  "gear",
-  "person",
-  "envelope",
-  "chat",
-  "camera",
-  "cloud",
-  "lightning",
-  "trash",
-  "folder",
-  "calendar",
-  "lock",
-  "flag",
-  "play",
-];
+/** A layer's settings, by its index in the Lucide source. Unlisted layers are primary, and filled when closed. */
+type Overrides = Record<number, { role?: Role; fill?: FillPaint }>;
 
-const PATH = /<path[^>]*\sd="([^"]+)"/g;
+const ICONS: Record<string, { lucide: string; layers?: Overrides }> = {
+  sun: { lucide: "sun", layers: rest(1, 8, { role: "secondary" }) },
+  moon: { lucide: "moon" },
+  cloud: { lucide: "cloud" },
+  lightning: { lucide: "zap" },
+  star: { lucide: "star" },
+  heart: { lucide: "heart" },
+  // The clapper fills into a half disc, as SF Symbols draws bell.fill.
+  bell: { lucide: "bell", layers: { 0: { role: "secondary", fill: "fill" } } },
+  bookmark: { lucide: "bookmark" },
+  house: {
+    lucide: "house",
+    layers: { 0: { role: "secondary", fill: "hole" } },
+  },
+  // The body is open at the bottom; filling closes it along that edge.
+  person: {
+    lucide: "user",
+    layers: { 0: { role: "secondary", fill: "fill" } },
+  },
+  envelope: {
+    lucide: "mail",
+    layers: { 0: { role: "secondary", fill: "hole-stroke" } },
+  },
+  chat: { lucide: "message-circle" },
+  camera: {
+    lucide: "camera",
+    layers: { 1: { role: "secondary", fill: "hole" } },
+  },
+  calendar: {
+    lucide: "calendar",
+    layers: {
+      0: { role: "secondary" },
+      1: { role: "secondary" },
+      3: { role: "secondary", fill: "hole-stroke" },
+    },
+  },
+  folder: { lucide: "folder" },
+  gear: {
+    lucide: "settings",
+    layers: { 1: { role: "secondary", fill: "hole" } },
+  },
+  lock: { lucide: "lock", layers: { 1: { role: "secondary" } } },
+  // The flag's cloth closes back along the pole when filled.
+  flag: { lucide: "flag", layers: { 0: { fill: "fill" } } },
+  trash: {
+    lucide: "trash-2",
+    layers: {
+      0: { role: "secondary", fill: "hole-stroke" },
+      1: { role: "secondary", fill: "hole-stroke" },
+      2: { fill: "fill" },
+    },
+  },
+  play: { lucide: "play" },
+};
 
-async function fetchPaths(name: string): Promise<string> {
-  const url = `https://cdn.jsdelivr.net/npm/bootstrap-icons@${VERSION}/icons/${name}.svg`;
+function rest(
+  from: number,
+  to: number,
+  value: { role?: Role; fill?: FillPaint },
+): Overrides {
+  const overrides: Overrides = {};
+  for (let i = from; i <= to; i++) {
+    overrides[i] = value;
+  }
+  return overrides;
+}
+
+const ELEMENT =
+  /<(path|circle|rect|line|polyline|polygon|ellipse)\b([^>]*)\/?>/g;
+const ATTRIBUTE = /([a-z-]+)="([^"]*)"/g;
+
+const round = (value: number): number => Math.round(value * 100) / 100;
+
+async function fetchLayers(
+  name: string,
+  overrides: Overrides = {},
+): Promise<IconLayer[]> {
+  const url = `https://cdn.jsdelivr.net/npm/lucide-static@${VERSION}/icons/${name}.svg`;
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Could not fetch ${url}: ${response.status}`);
   }
   const svg = await response.text();
-  if (/<(circle|rect|ellipse|polygon|line)\b/.test(svg)) {
-    throw new Error(`${name} uses shapes other than paths`);
-  }
-  // Each path is made absolute before joining.
-  // A path's first moveto is absolute even when written as `m`, but joined onto another path it would become relative to that path's end.
-  const paths = [...svg.matchAll(PATH)].map((match) =>
-    serializePath(parsePath(match[1] ?? "")),
-  );
-  if (paths.length === 0) {
-    throw new Error(`${name} has no paths`);
-  }
-  return paths.join("");
+  return [...svg.matchAll(ELEMENT)].map((match, i) => {
+    const attrs = Object.fromEntries(
+      [...(match[2] ?? "").matchAll(ATTRIBUTE)].map((a) => [a[1], a[2]]),
+    );
+    // Absolute, so layers stay put however they are later joined or transformed.
+    const d = serializePath(parsePath(shapeToPath(match[1] ?? "", attrs)));
+    const override = overrides[i] ?? {};
+    const layer: IconLayer = { d, length: round(pathLength(d)) };
+    const role = override.role ?? "primary";
+    const fill = override.fill ?? (isClosed(d) ? "fill" : "stroke");
+    if (role !== "primary") {
+      layer.role = role;
+    }
+    if (fill !== "stroke") {
+      layer.fill = fill;
+    }
+    return layer;
+  });
 }
 
 const entries = await Promise.all(
-  ICONS.map(async (name) => {
-    const [outline, fill] = await Promise.all([
-      fetchPaths(name),
-      fetchPaths(`${name}-fill`),
-    ]);
-    return `export const ${name}: IconData = {\n  grid: 16,\n  outline: ${JSON.stringify(outline)},\n  fill: ${JSON.stringify(fill)},\n};\n`;
+  Object.entries(ICONS).map(async ([name, { lucide, layers }]) => {
+    const data = { grid: 24, layers: await fetchLayers(lucide, layers) };
+    return `export const ${name}: IconData = ${JSON.stringify(data, null, 2)};\n`;
   }),
 );
 
 const source = `// Generated by scripts/generate-icons.ts. Do not edit by hand.
-// Icons from Bootstrap Icons ${VERSION} (MIT), https://icons.getbootstrap.com
+// Icons from Lucide ${VERSION} (ISC), https://lucide.dev
 
 import type { IconData } from "@morphicons/core";
 
 ${entries.join("\n")}`;
 
 await writeFile(new URL("../src/icons.ts", import.meta.url), source);
-console.log(`Wrote ${ICONS.length} icons`);
+console.log(`Wrote ${Object.keys(ICONS).length} icons`);

@@ -162,8 +162,8 @@ function Sidebar() {
       <Bar w={56} h={5} tone={3} className="mb-side__label" />
       {item(icons.person, <Bar w={48} h={6} tone={3} />)}
       {item(icons.envelope, <Bar w={66} h={6} tone={3} />)}
-      {item(icons.calendar, <Bar w={40} h={6} tone={3} />)}
-      {item(icons.lock, <Bar w={54} h={6} tone={3} />)}
+      {item(icons.moon, <Bar w={40} h={6} tone={3} />)}
+      {item(icons.play, <Bar w={54} h={6} tone={3} />)}
       {item(icons.gear, <Bar w={44} h={6} tone={3} />)}
     </div>
   );

@@ -1,58 +1,98 @@
 import { describe, expect, test } from "vitest";
-import { type IconData, resolveIcon } from "./icon";
-import { toSVG } from "./svg";
+import { type IconData, resolveIcon } from "./icon.ts";
+import { toSVG } from "./svg.ts";
 
-const square: IconData = {
-  grid: 16,
-  outline: "M4 4H12V12H4Z",
-  fill: "M2 2H14V14H2Z",
+// A box with a door: the door is cut out when filled, like Lucide's house.
+const box: IconData = {
+  grid: 24,
+  layers: [
+    { d: "M4 4H20V20H4Z", fill: "fill", length: 64 },
+    { d: "M10 20V14H14V20", role: "secondary", fill: "hole", length: 16 },
+  ],
 };
 
 describe("resolveIcon", () => {
-  test("returns the outline unchanged by default", () => {
-    expect(resolveIcon(square)).toEqual({
-      viewBox: "0 0 16 16",
-      d: "M4 4H12V12H4Z",
-      fillRule: "nonzero",
-    });
+  test("strokes every layer at regular weight by default", () => {
+    const { viewBox, layers, mask } = resolveIcon(box);
+    expect(viewBox).toBe("0 0 24 24");
+    expect(layers.map((layer) => [layer.paint, layer.strokeWidth])).toEqual([
+      ["stroke", 2],
+      ["stroke", 2],
+    ]);
+    expect(mask).toEqual([]);
   });
 
-  test("uses the filled form when asked", () => {
-    expect(resolveIcon(square, { fill: true }).d).toBe("M2 2H14V14H2Z");
-  });
-
-  test("falls back to the outline when there is no filled form", () => {
+  test("sets the stroke width from the weight", () => {
+    expect(resolveIcon(box, { weight: "black" }).layers[0]?.strokeWidth).toBe(
+      3.25,
+    );
     expect(
-      resolveIcon({ grid: 16, outline: "M0 0H1V1Z" }, { fill: true }).d,
-    ).toBe("M0 0H1V1Z");
+      resolveIcon(box, { weight: "ultralight" }).layers[0]?.strokeWidth,
+    ).toBe(0.75);
   });
 
-  test("shrinks the icon into the middle of an enclosure", () => {
-    const { d, fillRule } = resolveIcon(square, { enclosure: "circle" });
-    expect(fillRule).toBe("evenodd");
-    // An outlined circle is two subpaths, then the icon scaled by 0.5625 about the centre.
-    expect(d).toMatch(/Z.*Z(M5\.75 5\.75H10\.25V10\.25H5\.75Z)$/);
+  test("pads the viewBox for a small scale and crops it for a large one", () => {
+    expect(resolveIcon(box, { scale: "small" }).viewBox).toBe("-2 -2 28 28");
+    expect(resolveIcon(box, { scale: "large" }).viewBox).toBe("1 1 22 22");
   });
 
-  test("draws one solid enclosure when filled, so the icon is cut out of it", () => {
-    const { d } = resolveIcon(square, { enclosure: "square", fill: true });
-    expect(d.match(/M/g)).toHaveLength(2);
+  test("fills closed layers and cuts holes through a mask when filled", () => {
+    const { layers, mask } = resolveIcon(box, { fill: true });
+    expect(layers).toHaveLength(1);
+    expect(layers[0]?.paint).toBe("both");
+    expect(mask).toEqual([
+      { d: "M10 20V14H14V20", paint: "fill", strokeWidth: 2, keep: false },
+    ]);
+  });
+
+  test("fades secondary layers in hierarchical mode and colours them in palette mode", () => {
+    expect(
+      resolveIcon(box, { mode: "hierarchical" }).layers.map(
+        (layer) => layer.opacity,
+      ),
+    ).toEqual([1, 0.5]);
+    expect(
+      resolveIcon(box, { mode: "palette", colors: ["red", "blue"] }).layers.map(
+        (layer) => layer.color,
+      ),
+    ).toEqual(["red", "blue"]);
+  });
+
+  test("draws an outlined enclosure around a smaller icon", () => {
+    const { layers } = resolveIcon(box, { enclosure: "circle" });
+    expect(layers).toHaveLength(3);
+    expect(layers[0]?.role).toBe("secondary");
+    // The box shrinks to 0.55 about the centre.
+    expect(layers[1]?.d).toBe("M7.6 7.6H16.4V16.4H7.6Z");
+  });
+
+  test("cuts the filled icon out of a filled enclosure and keeps its holes", () => {
+    const { layers, mask } = resolveIcon(box, {
+      enclosure: "square",
+      fill: true,
+    });
+    expect(layers).toHaveLength(1);
+    expect(layers[0]?.paint).toBe("both");
+    expect(mask.map((shape) => [shape.paint, shape.keep])).toEqual([
+      ["both", false],
+      ["fill", true],
+    ]);
   });
 });
 
 describe("toSVG", () => {
   test("hides unlabelled icons from assistive technology", () => {
-    expect(toSVG(resolveIcon(square))).toContain(`aria-hidden="true"`);
+    expect(toSVG(resolveIcon(box))).toContain(`aria-hidden="true"`);
   });
 
-  test("labels icons and escapes attribute values", () => {
-    const svg = toSVG(resolveIcon(square, { enclosure: "circle" }), {
+  test("labels icons, escapes values and writes the mask", () => {
+    const svg = toSVG(resolveIcon(box, { fill: true, color: `"red"` }), {
       label: `Say "hi"`,
-      size: 32,
-      color: "red",
+      id: "door",
     });
     expect(svg).toContain(`role="img" aria-label="Say &quot;hi&quot;"`);
-    expect(svg).toContain(`width="32"`);
-    expect(svg).toContain(`fill-rule="evenodd"`);
+    expect(svg).toContain(`fill="&quot;red&quot;"`);
+    expect(svg).toContain(`<mask id="door"`);
+    expect(svg).toContain(`<g mask="url(#door)">`);
   });
 });

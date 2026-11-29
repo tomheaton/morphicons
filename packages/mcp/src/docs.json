@@ -15,13 +15,13 @@
     "page": "Introduction",
     "heading": "Status",
     "path": "/docs#status",
-    "text": "morphicons is early.\nToday it has 20 icons from Bootstrap Icons, each with an outline and a filled form and circle and square enclosures, in React and as plain SVG markup.\nWeights, rendering modes, effects and morphing between icons are next."
+    "text": "morphicons is early.\nToday it has 20 icons based on Lucide.\nEach has nine weights, an outline and a filled form, circle and square enclosures, three rendering modes and nine effects, in React and as plain SVG markup.\nMorphing between icons, and entry points for React Native, Vue, Svelte and a web component, are next."
   },
   {
     "page": "Usage",
     "heading": "Usage",
     "path": "/docs/usage",
-    "text": "Render icons in React or as plain SVG markup.\n\nIcons are data you import, so bundlers only include the icons you use."
+    "text": "Render icons in React or as plain SVG markup, with weights, rendering modes and effects.\n\nIcons are data you import, so bundlers only include the icons you use."
   },
   {
     "page": "Usage",
@@ -33,13 +33,19 @@
     "page": "Usage",
     "heading": "React",
     "path": "/docs/usage#react",
-    "text": "```tsx\nimport { sun } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react\";\n\n```\n\n| Prop | Description |\n| --- | --- |\n| `icon` | The icon to draw. |\n| `fill` | Use the filled form. With an enclosure, the icon is cut out of a filled enclosure. |\n| `enclosure` | `\"circle\"` or `\"square\"`. |\n| `size` | Width and height. Defaults to `24`. |\n| `color` | Defaults to `currentColor`. |\n| `label` | Accessible name. Without one, the icon is hidden from assistive technology. |\n\nOther `<svg>` attributes pass through."
+    "text": "```tsx\nimport { sun } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react\";\n\n```\n\n| Prop | Description |\n| --- | --- |\n| `icon` | The icon to draw. |\n| `fill` | Use the filled form. With an enclosure, the icon is cut out of a filled enclosure. |\n| `enclosure` | `\"circle\"` or `\"square\"`. |\n| `weight` | `ultralight`, `thin`, `light`, `regular`, `medium`, `semibold`, `bold`, `heavy` or `black`. Defaults to `regular`. |\n| `scale` | `small`, `medium` or `large`, the icon's size against the text beside it. Defaults to `medium`. |\n| `mode` | `monochrome`, `hierarchical` or `palette`. Defaults to `monochrome`. |\n| `colors` | For `palette`: the primary, secondary and tertiary colours. |\n| `size` | Width and height. Defaults to `24`. |\n| `color` | Defaults to `currentColor`. |\n| `label` | Accessible name. Without one, the icon is hidden from assistive technology. |\n| `effect` | `bounce`, `pulse`, `scale`, `wiggle`, `rotate`, `breathe`, `variable-color`, `draw-on` or `draw-off`. Plays on mount. |\n| `trigger` | Plays the effect again whenever it changes, such as a click count. |\n| `repeat` | Repeat the effect until it is removed. |\n| `byLayer` | Run the effect through the icon one layer at a time. |\n| `speed` | Above 1 plays the effect faster. |\n\nEffects don't play when the reader has asked for reduced motion.\n\nOther `<svg>` attributes pass through."
   },
   {
     "page": "Usage",
     "heading": "Plain SVG",
     "path": "/docs/usage#plain-svg",
-    "text": "For server rendering, plain HTML or sprite sheets, resolve the icon and render it to a string:\n\n```ts\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { moon } from \"morphicons/icons\";\n\nconst markup = toSVG(resolveIcon(moon, { enclosure: \"square\" }), { size: 32 });\n```"
+    "text": "For server rendering, plain HTML or sprite sheets, resolve the icon and render it to a string:\n\n```ts\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { moon } from \"morphicons/icons\";\n\nconst markup = toSVG(resolveIcon(moon, { enclosure: \"square\", weight: \"light\" }), {\n  size: 32,\n  id: \"moon-mask\",\n});\n```\n\nFilled forms and filled enclosures cut shapes out with an SVG mask.\nGive each icon on a page its own `id` so their masks don't collide."
+  },
+  {
+    "page": "Usage",
+    "heading": "Effects in other renderers",
+    "path": "/docs/usage#effects-in-other-renderers",
+    "text": "`effectFrame(name, time, layerCount, grid)` returns each layer's opacity, transform and how much of it is drawn at a moment in the effect.\nIt is a pure function of time, so any renderer can drive it from its own animation loop."
   },
   {
     "page": "MCP server",

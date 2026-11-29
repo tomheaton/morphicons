@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parsePath, serializePath, transformPath } from "./path";
+import { parsePath, serializePath, transformPath } from "./path.ts";
 
 describe("parsePath", () => {
   test("converts relative commands to absolute coordinates", () => {

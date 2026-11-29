@@ -1,25 +1,56 @@
-import type { ResolvedIcon } from "./icon";
+import type { Paint, ResolvedIcon } from "./icon.ts";
 
 export interface SVGOptions {
   /** Width and height, as a number of pixels or any CSS length. */
   size?: number | string;
-  color?: string;
   /** Accessible name. Without one, the icon is hidden from assistive technology. */
   label?: string;
+  /** The mask's id. Give each icon on a page its own when they have masks. Defaults to `mi-mask`. */
+  id?: string;
 }
 
 const escapeAttribute = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
+const paintAttributes = (
+  paint: Paint,
+  color: string,
+  strokeWidth: number,
+): string => {
+  const fill = paint === "stroke" ? "none" : escapeAttribute(color);
+  const stroke = paint === "fill" ? "none" : escapeAttribute(color);
+  return `fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"`;
+};
+
 /** Renders a resolved icon to SVG markup, for plain HTML, server rendering or sprite sheets. */
 export function toSVG(
-  { viewBox, d, fillRule }: ResolvedIcon,
-  { size = 24, color = "currentColor", label }: SVGOptions = {},
+  { viewBox, layers, mask }: ResolvedIcon,
+  { size = 24, label, id = "mi-mask" }: SVGOptions = {},
 ): string {
   const accessibility = label
     ? `role="img" aria-label="${escapeAttribute(label)}"`
     : `aria-hidden="true"`;
   const sizeValue = escapeAttribute(String(size));
-  const rule = fillRule === "evenodd" ? ` fill-rule="evenodd"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizeValue}" height="${sizeValue}" viewBox="${viewBox}" fill="${escapeAttribute(color)}" ${accessibility}><path d="${escapeAttribute(d)}"${rule}/></svg>`;
+  const maskId = escapeAttribute(id);
+
+  const paths = layers
+    .map((layer) => {
+      const opacity = layer.opacity === 1 ? "" : ` opacity="${layer.opacity}"`;
+      return `<path d="${escapeAttribute(layer.d)}" ${paintAttributes(layer.paint, layer.color, layer.strokeWidth)}${opacity}/>`;
+    })
+    .join("");
+
+  let body = paths;
+  if (mask.length > 0) {
+    const [x, y, w, h] = viewBox.split(" ");
+    const shapes = mask
+      .map(
+        (shape) =>
+          `<path d="${escapeAttribute(shape.d)}" ${paintAttributes(shape.paint, shape.keep ? "#fff" : "#000", shape.strokeWidth)}/>`,
+      )
+      .join("");
+    body = `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${shapes}</mask><g mask="url(#${maskId})">${paths}</g>`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizeValue}" height="${sizeValue}" viewBox="${viewBox}" stroke-linecap="round" stroke-linejoin="round" ${accessibility}>${body}</svg>`;
 }

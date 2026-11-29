@@ -1,95 +1,274 @@
-import { parsePath, serializePath, transformPath } from "./path";
+import { parsePath, serializePath, transformPath } from "./path.ts";
 
-/** The source data for one icon, drawn as filled shapes on a square grid. */
+/** A layer's place in the hierarchy, used by the hierarchical and palette rendering modes. */
+export type Role = "primary" | "secondary" | "tertiary";
+
+/**
+ * How a layer draws in the filled form.
+ * `fill`: filled and stroked. `stroke`: stroked only.
+ * `hole`: cut out of the filled shapes as a filled area. `hole-stroke`: cut out as a stroke.
+ */
+export type FillPaint = "fill" | "stroke" | "hole" | "hole-stroke";
+
+/** One drawn part of an icon, as a stroked path on the icon's grid. */
+export interface IconLayer {
+  d: string;
+  role?: Role;
+  /** How the layer draws in the filled form. Defaults to `stroke`. */
+  fill?: FillPaint;
+  /** The path's length in grid units, for draw effects. */
+  length: number;
+}
+
+/** The source data for one icon: stroked layers on a square grid. */
 export interface IconData {
-  /** Width and height of the square grid the paths are drawn on, such as 16 or 24. */
+  /** Width and height of the square grid the layers are drawn on, such as 24. */
   grid: number;
-  /** Path data for the outlined form. */
-  outline: string;
-  /** Path data for the filled form. Falls back to `outline` when missing. */
-  fill?: string;
+  layers: IconLayer[];
 }
 
 /** A shape drawn around the icon, like SF Symbols' `.circle` and `.square` variants. */
 export type Enclosure = "circle" | "square";
 
+/** The nine weights, matching SF Symbols and the San Francisco font. */
+export type Weight =
+  | "ultralight"
+  | "thin"
+  | "light"
+  | "regular"
+  | "medium"
+  | "semibold"
+  | "bold"
+  | "heavy"
+  | "black";
+
+/** The icon's size relative to the text beside it. */
+export type Scale = "small" | "medium" | "large";
+
+/**
+ * `monochrome`: one colour. `hierarchical`: one colour at falling opacity by role.
+ * `palette`: a colour per role.
+ */
+export type RenderingMode = "monochrome" | "hierarchical" | "palette";
+
 export interface ResolveOptions {
   /** Use the filled form. With an enclosure, the enclosure is filled and the icon is cut out of it. */
   fill?: boolean;
   enclosure?: Enclosure;
+  /** Defaults to `regular`. */
+  weight?: Weight;
+  /** Defaults to `medium`. */
+  scale?: Scale;
+  /** Defaults to `monochrome`. */
+  mode?: RenderingMode;
+  /** Defaults to `currentColor`. */
+  color?: string;
+  /** For `palette`: the primary, secondary and tertiary colours. Missing ones fall back to `color`. */
+  colors?: string[];
 }
 
-/** A single path ready to render on any target: SVG markup, the DOM, React Native or a canvas. */
-export interface ResolvedIcon {
-  viewBox: string;
+/** What a layer paints. */
+export type Paint = "fill" | "stroke" | "both";
+
+/** A layer ready to draw on any target. */
+export interface RenderLayer {
   d: string;
-  fillRule: "nonzero" | "evenodd";
+  paint: Paint;
+  color: string;
+  opacity: number;
+  strokeWidth: number;
+  role: Role;
+  length: number;
 }
-
-/** How much of the grid the icon takes up inside an enclosure. */
-const ENCLOSED_SCALE = 0.5625;
-/** Enclosure outline thickness, as a fraction of the grid. */
-const ENCLOSURE_STROKE = 0.0625;
-/** Corner radius of the square enclosure, as a fraction of the grid. */
-const SQUARE_RADIUS = 0.1875;
-
-const circle = (cx: number, cy: number, r: number): string =>
-  `M${cx - r} ${cy}A${r} ${r} 0 1 1 ${cx + r} ${cy}A${r} ${r} 0 1 1 ${cx - r} ${cy}Z`;
-
-const roundedSquare = (inset: number, size: number, r: number): string => {
-  const min = inset;
-  const max = inset + size;
-  return `M${min + r} ${min}H${max - r}A${r} ${r} 0 0 1 ${max} ${min + r}V${max - r}A${r} ${r} 0 0 1 ${max - r} ${max}H${min + r}A${r} ${r} 0 0 1 ${min} ${max - r}V${min + r}A${r} ${r} 0 0 1 ${min + r} ${min}Z`;
-};
-
-const enclosurePath = (
-  enclosure: Enclosure,
-  grid: number,
-  filled: boolean,
-): string => {
-  const stroke = grid * ENCLOSURE_STROKE;
-  if (enclosure === "circle") {
-    const c = grid / 2;
-    return filled
-      ? circle(c, c, c)
-      : circle(c, c, c) + circle(c, c, c - stroke);
-  }
-  const r = grid * SQUARE_RADIUS;
-  const outer = roundedSquare(0, grid, r);
-  return filled
-    ? outer
-    : outer + roundedSquare(stroke, grid - stroke * 2, r - stroke);
-};
 
 /**
- * Resolves an icon and its variant options into one path.
- * Enclosures are combined with the even-odd fill rule, so the icon is cut out of a filled enclosure and sits inside an outlined one.
- * This assumes the icon's own subpaths don't overlap, which holds for icons drawn as clean outlines.
+ * A shape in the mask over the visible layers.
+ * The mask starts fully visible; each shape hides (`keep: false`) or shows again (`keep: true`) what is under it, in order.
  */
+export interface MaskLayer {
+  d: string;
+  paint: Paint;
+  strokeWidth: number;
+  keep: boolean;
+}
+
+/** An icon resolved for one set of options. Renderers draw `layers` in order, under `mask` when there is one. */
+export interface ResolvedIcon {
+  viewBox: string;
+  layers: RenderLayer[];
+  mask: MaskLayer[];
+}
+
+/** Stroke widths on a 24-unit grid. Regular matches Lucide's 2. */
+export const WEIGHTS: Record<Weight, number> = {
+  ultralight: 0.75,
+  thin: 1,
+  light: 1.5,
+  regular: 2,
+  medium: 2.25,
+  semibold: 2.5,
+  bold: 2.75,
+  heavy: 3,
+  black: 3.25,
+};
+
+/** Padding added round the grid, in grid units on a 24 grid; negative crops into the icon's own margin. */
+const SCALE_PADDING: Record<Scale, number> = { small: 2, medium: 0, large: -1 };
+
+const HIERARCHY: Record<Role, number> = {
+  primary: 1,
+  secondary: 0.5,
+  tertiary: 0.3,
+};
+
+/** How much of the grid the icon takes up inside an enclosure. */
+const ENCLOSED_SCALE = 0.55;
+/** The icon's strokes inside an enclosure, relative to the enclosure's. */
+const ENCLOSED_STROKE = 0.8;
+
+const ROLE_INDEX: Record<Role, number> = {
+  primary: 0,
+  secondary: 1,
+  tertiary: 2,
+};
+
+function enclosurePath(
+  enclosure: Enclosure,
+  grid: number,
+  strokeWidth: number,
+): string {
+  const inset = strokeWidth / 2;
+  if (enclosure === "circle") {
+    const c = grid / 2;
+    const r = c - inset;
+    return `M${c - r} ${c}A${r} ${r} 0 1 0 ${c + r} ${c}A${r} ${r} 0 1 0 ${c - r} ${c}Z`;
+  }
+  const min = inset;
+  const max = grid - inset;
+  const r = grid * 0.22;
+  return `M${min + r} ${min}H${max - r}A${r} ${r} 0 0 1 ${max} ${min + r}V${max - r}A${r} ${r} 0 0 1 ${max - r} ${max}H${min + r}A${r} ${r} 0 0 1 ${min} ${max - r}V${min + r}A${r} ${r} 0 0 1 ${min + r} ${min}Z`;
+}
+
+/** Resolves an icon and its options into layers and a mask. */
 export function resolveIcon(
   icon: IconData,
-  { fill = false, enclosure }: ResolveOptions = {},
+  {
+    fill = false,
+    enclosure,
+    weight = "regular",
+    scale = "medium",
+    mode = "monochrome",
+    color = "currentColor",
+    colors = [],
+  }: ResolveOptions = {},
 ): ResolvedIcon {
   const { grid } = icon;
-  const glyph = fill ? (icon.fill ?? icon.outline) : icon.outline;
-  const viewBox = `0 0 ${grid} ${grid}`;
+  const unit = grid / 24;
+  const strokeWidth = WEIGHTS[weight] * unit;
+  const padding = SCALE_PADDING[scale] * unit;
+  const viewBox = `${-padding} ${-padding} ${grid + padding * 2} ${grid + padding * 2}`;
 
-  if (!enclosure) {
-    return { viewBox, d: glyph, fillRule: "nonzero" };
+  const paintFor = (role: Role): { color: string; opacity: number } => {
+    if (mode === "hierarchical") {
+      return { color, opacity: HIERARCHY[role] };
+    }
+    if (mode === "palette") {
+      return { color: colors[ROLE_INDEX[role]] ?? color, opacity: 1 };
+    }
+    return { color, opacity: 1 };
+  };
+
+  // Inside an enclosure the icon shrinks about the centre and its strokes thin a little.
+  const k = enclosure ? ENCLOSED_SCALE : 1;
+  const offset = (grid * (1 - k)) / 2;
+  const glyphStroke = enclosure ? strokeWidth * ENCLOSED_STROKE : strokeWidth;
+  const place = (d: string): string =>
+    k === 1
+      ? d
+      : serializePath(
+          transformPath(parsePath(d), { scale: k, x: offset, y: offset }),
+        );
+
+  const glyph = icon.layers.map((layer) => ({
+    d: place(layer.d),
+    role: layer.role ?? "primary",
+    length: layer.length * k,
+    filled: layer.fill ?? "stroke",
+    strokeWidth: glyphStroke,
+  }));
+
+  const layers: RenderLayer[] = [];
+  const mask: MaskLayer[] = [];
+
+  if (enclosure && fill) {
+    // A filled enclosure with the filled icon cut out of it; the icon's own holes show the enclosure again.
+    const d = enclosurePath(enclosure, grid, strokeWidth);
+    layers.push({
+      d,
+      paint: "both",
+      ...paintFor("primary"),
+      strokeWidth,
+      role: "primary",
+      length: 0,
+    });
+    for (const layer of glyph) {
+      if (layer.filled === "fill" || layer.filled === "stroke") {
+        mask.push({
+          d: layer.d,
+          paint: layer.filled === "fill" ? "both" : "stroke",
+          strokeWidth: layer.strokeWidth,
+          keep: false,
+        });
+      }
+    }
+    for (const layer of glyph) {
+      if (layer.filled === "hole" || layer.filled === "hole-stroke") {
+        mask.push({
+          d: layer.d,
+          paint: layer.filled === "hole" ? "fill" : "stroke",
+          strokeWidth: layer.strokeWidth,
+          keep: true,
+        });
+      }
+    }
+    return { viewBox, layers, mask };
   }
 
-  const offset = (grid * (1 - ENCLOSED_SCALE)) / 2;
-  const scaledGlyph = serializePath(
-    transformPath(parsePath(glyph), {
-      scale: ENCLOSED_SCALE,
-      x: offset,
-      y: offset,
-    }),
-  );
+  if (enclosure) {
+    const d = enclosurePath(enclosure, grid, strokeWidth);
+    layers.push({
+      d,
+      paint: "stroke",
+      ...paintFor("secondary"),
+      strokeWidth,
+      role: "secondary",
+      length: Math.PI * grid,
+    });
+  }
 
-  return {
-    viewBox,
-    d: enclosurePath(enclosure, grid, fill) + scaledGlyph,
-    fillRule: "evenodd",
-  };
+  for (const layer of glyph) {
+    const base = {
+      d: layer.d,
+      ...paintFor(layer.role),
+      strokeWidth: layer.strokeWidth,
+      role: layer.role,
+      length: layer.length,
+    };
+    if (!fill) {
+      layers.push({ ...base, paint: "stroke" });
+    } else if (layer.filled === "fill") {
+      layers.push({ ...base, paint: "both" });
+    } else if (layer.filled === "stroke") {
+      layers.push({ ...base, paint: "stroke" });
+    } else {
+      mask.push({
+        d: layer.d,
+        paint: layer.filled === "hole" ? "fill" : "stroke",
+        strokeWidth: layer.strokeWidth,
+        keep: false,
+      });
+    }
+  }
+
+  return { viewBox, layers, mask };
 }
