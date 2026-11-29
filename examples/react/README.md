@@ -1,4 +1,4 @@
-# example
+# example-react
 
 A Vite and React 19 app that renders every icon and variant from the local `morphicons` package.
 

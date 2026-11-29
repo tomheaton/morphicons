@@ -20,12 +20,13 @@ export default function Icons() {
 
 ## Repository
 
-| Path                  | What it is                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| `packages/core`       | The engine. Plain TypeScript with no DOM or framework dependency. Private, and bundled into `morphicons`. |
-| `packages/morphicons` | The published package, with entry points for the core, the icons and React.                               |
-| `apps/www`            | Landing page and docs, built with [Fumadocs](https://fumadocs.dev) on Astro.                              |
-| `apps/example`        | A Vite and React 19 app for trying the package.                                                           |
+| Path                  | What it is                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `packages/core`       | The engine. Plain TypeScript with no DOM or framework dependency. Private, and bundled into `morphicons`.          |
+| `packages/morphicons` | The published package, with entry points for the core, the icons and React.                                        |
+| `packages/mcp`        | `morphicons-mcp`, an MCP server for searching icons. Runs over stdio from npm, or over HTTP at `/mcp` on the site. |
+| `apps/www`            | Landing page and docs, built with [Fumadocs](https://fumadocs.dev) on Astro.                                       |
+| `examples/react`      | A Vite and React 19 app for trying the package.                                                                    |
 
 ## Development
 

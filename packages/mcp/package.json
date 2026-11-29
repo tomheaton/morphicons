@@ -16,6 +16,7 @@
   },
   "exports": {
     ".": "./dist/server.js",
+    "./http": "./dist/http.js",
     "./package.json": "./package.json"
   },
   "files": [

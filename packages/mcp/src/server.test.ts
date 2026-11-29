@@ -1,0 +1,67 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import * as icons from "morphicons/icons";
+import { describe, expect, test } from "vitest";
+import { TAGS } from "./catalog";
+import { createServer } from "./server";
+
+async function connect(): Promise<Client> {
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
+  await createServer().connect(serverTransport);
+  const client = new Client({ name: "test", version: "0.0.0" });
+  await client.connect(clientTransport);
+  return client;
+}
+
+const textOf = (result: Awaited<ReturnType<Client["callTool"]>>): string =>
+  (result.content as { text: string }[])[0]?.text ?? "";
+
+describe("catalog", () => {
+  test("has tags for every icon", () => {
+    expect(Object.keys(TAGS).sort()).toEqual(Object.keys(icons).sort());
+  });
+});
+
+describe("search_icons", () => {
+  test("finds icons by tag, with the exact name first", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "search_icons",
+      arguments: { query: "settings" },
+    });
+    expect(JSON.parse(textOf(result))[0].name).toBe("gear");
+  });
+
+  test("lists every icon when nothing matches", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "search_icons",
+      arguments: { query: "zzz" },
+    });
+    expect(textOf(result)).toContain("Every icon: ");
+  });
+});
+
+describe("get_icon", () => {
+  test("returns SVG and usage code for a variant", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "get_icon",
+      arguments: { name: "sun", fill: true, enclosure: "circle" },
+    });
+    expect(textOf(result)).toContain(`fill-rule="evenodd"`);
+    expect(textOf(result)).toContain(
+      `<MorphIcon icon={sun} enclosure="circle" fill />`,
+    );
+  });
+
+  test("reports unknown icons as errors", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "get_icon",
+      arguments: { name: "nope" },
+    });
+    expect(result.isError).toBe(true);
+  });
+});
