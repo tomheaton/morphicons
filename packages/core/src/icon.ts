@@ -51,6 +51,9 @@ export type Scale = "small" | "medium" | "large";
  */
 export type RenderingMode = "monochrome" | "hierarchical" | "palette";
 
+/** `rounded`: round caps and joins, as Lucide draws them. `square`: square caps and mitred joins. */
+export type Strokes = "rounded" | "square";
+
 export interface ResolveOptions {
   /** Use the filled form. With an enclosure, the enclosure is filled and the icon is cut out of it. */
   fill?: boolean;
@@ -61,6 +64,8 @@ export interface ResolveOptions {
   scale?: Scale;
   /** Defaults to `monochrome`. */
   mode?: RenderingMode;
+  /** Defaults to `rounded`. */
+  strokes?: Strokes;
   /** Defaults to `currentColor`. */
   color?: string;
   /** For `palette`: the primary, secondary and tertiary colours. Missing ones fall back to `color`. */
@@ -95,6 +100,8 @@ export interface MaskLayer {
 /** An icon resolved for one set of options. Renderers draw `layers` in order, under `mask` when there is one. */
 export interface ResolvedIcon {
   viewBox: string;
+  lineCap: "round" | "square";
+  lineJoin: "round" | "miter";
   layers: RenderLayer[];
   mask: MaskLayer[];
 }
@@ -158,6 +165,7 @@ export function resolveIcon(
     weight = "regular",
     scale = "medium",
     mode = "monochrome",
+    strokes = "rounded",
     color = "currentColor",
     colors = [],
   }: ResolveOptions = {},
@@ -165,15 +173,21 @@ export function resolveIcon(
   const { grid } = icon;
   const unit = grid / 24;
   const strokeWidth = WEIGHTS[weight] * unit;
-  const padding = SCALE_PADDING[scale] * unit;
+  // An enclosure runs to the grid's edge, so a large scale can't crop into it.
+  const padding =
+    (enclosure ? Math.max(0, SCALE_PADDING[scale]) : SCALE_PADDING[scale]) *
+    unit;
   const viewBox = `${-padding} ${-padding} ${grid + padding * 2} ${grid + padding * 2}`;
+  const lineCap = strokes === "square" ? "square" : "round";
+  const lineJoin = strokes === "square" ? "miter" : "round";
 
   const paintFor = (role: Role): { color: string; opacity: number } => {
     if (mode === "hierarchical") {
       return { color, opacity: HIERARCHY[role] };
     }
     if (mode === "palette") {
-      return { color: colors[ROLE_INDEX[role]] ?? color, opacity: 1 };
+      // An empty slot falls back to `color`, so a layer is never left black by an unset colour.
+      return { color: colors[ROLE_INDEX[role]] || color, opacity: 1 };
     }
     return { color, opacity: 1 };
   };
@@ -231,7 +245,7 @@ export function resolveIcon(
         });
       }
     }
-    return { viewBox, layers, mask };
+    return { viewBox, lineCap, lineJoin, layers, mask };
   }
 
   if (enclosure) {
@@ -270,5 +284,49 @@ export function resolveIcon(
     }
   }
 
-  return { viewBox, layers, mask };
+  return { viewBox, lineCap, lineJoin, layers, mask };
+}
+
+/**
+ * Keeps strokes the same width in pixels whatever size the icon is drawn at, like Lucide's `absoluteStrokeWidth`.
+ * A regular stroke stays 2px wide at 48px instead of growing to 4px.
+ */
+export function withFixedStroke(
+  icon: ResolvedIcon,
+  size: number,
+): ResolvedIcon {
+  const width = Number(icon.viewBox.split(" ")[2]);
+  if (!size || !width) {
+    return icon;
+  }
+  const factor = width / size;
+  return {
+    ...icon,
+    layers: icon.layers.map((layer) => ({
+      ...layer,
+      strokeWidth: layer.strokeWidth * factor,
+    })),
+    mask: icon.mask.map((shape) => ({
+      ...shape,
+      strokeWidth: shape.strokeWidth * factor,
+    })),
+  };
+}
+
+/**
+ * The mask's rectangle: the viewBox grown by half on every side, so effects that scale or move layers past the viewBox aren't clipped by the mask.
+ */
+export function maskBounds(viewBox: string): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const [x = 0, y = 0, width = 0, height = 0] = viewBox.split(" ").map(Number);
+  return {
+    x: x - width / 2,
+    y: y - height / 2,
+    width: width * 2,
+    height: height * 2,
+  };
 }

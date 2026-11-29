@@ -3,6 +3,7 @@ import type {
   Enclosure,
   RenderingMode,
   Scale,
+  Strokes,
   Weight,
 } from "morphicons";
 
@@ -13,6 +14,8 @@ export interface EditorState {
   weight: Weight;
   scale: Scale;
   mode: RenderingMode;
+  strokes: Strokes;
+  absoluteStrokeWidth: boolean;
   color: string;
   colors: [string, string, string];
   size: number;
@@ -25,8 +28,10 @@ export const DEFAULT_STATE: EditorState = {
   weight: "regular",
   scale: "medium",
   mode: "monochrome",
+  strokes: "rounded",
+  absoluteStrokeWidth: false,
   color: "",
-  colors: ["#2563eb", "#16a34a", "#f59e0b"],
+  colors: ["#0a84ff", "#30d158", "#ff9f0a"],
   size: 32,
   effect: undefined,
 };
@@ -46,6 +51,9 @@ export function reactCode(name: string, state: EditorState): string {
     props.push(`weight="${state.weight}"`);
   if (state.scale !== DEFAULT_STATE.scale) props.push(`scale="${state.scale}"`);
   if (state.mode !== DEFAULT_STATE.mode) props.push(`mode="${state.mode}"`);
+  if (state.strokes !== DEFAULT_STATE.strokes)
+    props.push(`strokes="${state.strokes}"`);
+  if (state.absoluteStrokeWidth) props.push("absoluteStrokeWidth");
   if (state.mode === "palette") {
     props.push(`colors={${JSON.stringify(state.colors)}}`);
   } else if (state.color) {

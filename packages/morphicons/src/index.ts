@@ -10,6 +10,7 @@ export type {
   ResolveOptions,
   Role,
   Scale,
+  Strokes,
   SVGOptions,
   Weight,
 } from "@morphicons/core";
@@ -20,4 +21,5 @@ export {
   resolveIcon,
   toSVG,
   WEIGHTS,
+  withFixedStroke,
 } from "@morphicons/core";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type IconData, resolveIcon } from "./icon.ts";
+import { type IconData, resolveIcon, withFixedStroke } from "./icon.ts";
 import { toSVG } from "./svg.ts";
 
 // A box with a door: the door is cut out when filled, like Lucide's house.
@@ -34,6 +34,12 @@ describe("resolveIcon", () => {
   test("pads the viewBox for a small scale and crops it for a large one", () => {
     expect(resolveIcon(box, { scale: "small" }).viewBox).toBe("-2 -2 28 28");
     expect(resolveIcon(box, { scale: "large" }).viewBox).toBe("1 1 22 22");
+  });
+
+  test("never crops an enclosure, which runs to the grid's edge", () => {
+    expect(
+      resolveIcon(box, { scale: "large", enclosure: "circle" }).viewBox,
+    ).toBe("0 0 24 24");
   });
 
   test("fills closed layers and cuts holes through a mask when filled", () => {
@@ -77,6 +83,26 @@ describe("resolveIcon", () => {
       ["both", false],
       ["fill", true],
     ]);
+  });
+});
+
+describe("strokes", () => {
+  test("rounds caps and joins by default and squares them when asked", () => {
+    expect(resolveIcon(box)).toMatchObject({
+      lineCap: "round",
+      lineJoin: "round",
+    });
+    expect(resolveIcon(box, { strokes: "square" })).toMatchObject({
+      lineCap: "square",
+      lineJoin: "miter",
+    });
+  });
+
+  test("keeps strokes the same width in pixels at any size", () => {
+    const icon = withFixedStroke(resolveIcon(box, { fill: true }), 48);
+    // Drawn at 48px, a 24-unit viewBox doubles everything, so the 2-unit stroke halves to stay 2px.
+    expect(icon.layers[0]?.strokeWidth).toBe(1);
+    expect(icon.mask[0]?.strokeWidth).toBe(1);
   });
 });
 

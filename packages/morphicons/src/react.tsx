@@ -4,9 +4,11 @@ import {
   effectDuration,
   effectFrame,
   type IconData,
+  maskBounds,
   type Paint,
   type ResolveOptions,
   resolveIcon,
+  withFixedStroke,
 } from "@morphicons/core";
 import {
   type ReactElement,
@@ -29,6 +31,8 @@ export interface MorphIconProps
   size?: number | string;
   /** Accessible name. Without one, the icon is hidden from assistive technology. */
   label?: string;
+  /** Keep strokes the same width in pixels at any numeric `size`, like Lucide's `absoluteStrokeWidth`. */
+  absoluteStrokeWidth?: boolean;
   /** An effect to play when the icon mounts, and again whenever `trigger` changes. */
   effect?: EffectName;
   /** Replays the effect when it changes, for example a counter bumped on click. */
@@ -50,10 +54,12 @@ export function MorphIcon({
   weight,
   scale,
   mode,
+  strokes,
   color,
   colors,
   size = 24,
   label,
+  absoluteStrokeWidth = false,
   effect,
   trigger,
   repeat = false,
@@ -61,19 +67,33 @@ export function MorphIcon({
   speed,
   ...props
 }: MorphIconProps): ReactElement {
-  const resolved = useMemo(
-    () =>
-      resolveIcon(icon, {
-        fill,
-        enclosure,
-        weight,
-        scale,
-        mode,
-        color,
-        colors,
-      }),
-    [icon, fill, enclosure, weight, scale, mode, color, colors],
-  );
+  const resolved = useMemo(() => {
+    const base = resolveIcon(icon, {
+      fill,
+      enclosure,
+      weight,
+      scale,
+      mode,
+      strokes,
+      color,
+      colors,
+    });
+    return absoluteStrokeWidth && typeof size === "number"
+      ? withFixedStroke(base, size)
+      : base;
+  }, [
+    icon,
+    fill,
+    enclosure,
+    weight,
+    scale,
+    mode,
+    strokes,
+    color,
+    colors,
+    absoluteStrokeWidth,
+    size,
+  ]);
   const maskId = `mi${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const groups = useRef<(SVGGElement | null)[]>([]);
   const paths = useRef<(SVGPathElement | null)[]>([]);
@@ -137,7 +157,7 @@ export function MorphIcon({
     };
   }, [effect, trigger, repeat, byLayer, speed, resolved, icon.grid]);
 
-  const [x, y, w, h] = resolved.viewBox.split(" ");
+  const { x, y, width: w, height: h } = maskBounds(resolved.viewBox);
   const layers = resolved.layers.map((layer, i) => (
     <g
       // Layers are positional: the same icon always has the same layers in the same order.
@@ -164,8 +184,10 @@ export function MorphIcon({
       width={size}
       height={size}
       viewBox={resolved.viewBox}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      // Effects such as scale and bounce move layers past the viewBox.
+      overflow="visible"
+      strokeLinecap={resolved.lineCap}
+      strokeLinejoin={resolved.lineJoin}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

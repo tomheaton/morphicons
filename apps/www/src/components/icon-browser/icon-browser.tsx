@@ -4,6 +4,7 @@ import {
   type RenderingMode,
   resolveIcon,
   type Scale,
+  type Strokes,
   toSVG,
   WEIGHTS,
   type Weight,
@@ -29,6 +30,7 @@ import {
   reactCode,
   variantName,
 } from "./code";
+import { ColourPicker } from "./colour-picker";
 
 type IconName = keyof typeof icons;
 
@@ -102,6 +104,8 @@ export function IconBrowser() {
     weight: state.weight,
     scale: state.scale,
     mode: state.mode,
+    strokes: state.strokes,
+    absoluteStrokeWidth: state.absoluteStrokeWidth,
     color: state.color || undefined,
     colors: state.mode === "palette" ? state.colors : undefined,
   };
@@ -290,6 +294,15 @@ function Controls({
         ]}
         onChange={(scale) => update({ scale })}
       />
+      <Segmented<Strokes>
+        label="Strokes"
+        value={state.strokes}
+        options={[
+          { value: "rounded", label: "Rounded" },
+          { value: "square", label: "Square" },
+        ]}
+        onChange={(strokes) => update({ strokes })}
+      />
       <label className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
         Weight
         <select
@@ -318,64 +331,65 @@ function Controls({
           <option value="palette">Palette</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
-        Size: {state.size}px
-        <input
-          type="range"
-          min={16}
-          max={96}
-          step={4}
-          value={state.size}
-          onChange={(event) => update({ size: Number(event.target.value) })}
-          className="accent-fd-primary"
-        />
-      </label>
-      <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground sm:col-span-2 xl:col-span-3">
-        Colour
-        <div className="flex flex-wrap items-center gap-2">
-          {state.mode === "palette" ? (
-            state.colors.map((value, index) => (
-              <input
-                // biome-ignore lint/suspicious/noArrayIndexKey: the three palette slots are fixed
-                key={index}
-                type="color"
-                value={value}
-                aria-label={["Primary", "Secondary", "Tertiary"][index]}
-                onChange={(event) => {
-                  const colors = [...state.colors] as EditorState["colors"];
-                  colors[index] = event.target.value;
-                  update({ colors });
-                }}
-                className="h-8 w-10 cursor-pointer rounded border bg-transparent"
-              />
-            ))
-          ) : (
-            <>
-              <input
-                type="color"
-                value={state.color || "#888888"}
-                aria-label="Colour"
-                onChange={(event) => update({ color: event.target.value })}
-                className="h-8 w-10 cursor-pointer rounded border bg-transparent"
-              />
-              <button
-                type="button"
-                onClick={() => update({ color: "" })}
-                disabled={!state.color}
-                className="rounded-md border px-2 py-1 text-xs disabled:opacity-50"
-              >
-                Use text colour
-              </button>
-            </>
-          )}
+      <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
+        <label className="flex flex-col gap-1.5">
+          Size: {state.size}px
+          <input
+            type="range"
+            min={16}
+            max={96}
+            step={4}
+            value={state.size}
+            onChange={(event) => update({ size: Number(event.target.value) })}
+            className="accent-fd-primary"
+          />
+        </label>
+        <label className="flex items-center gap-2 font-normal">
+          <input
+            type="checkbox"
+            checked={state.absoluteStrokeWidth}
+            onChange={(event) =>
+              update({ absoluteStrokeWidth: event.target.checked })
+            }
+            className="accent-fd-primary"
+          />
+          Keep stroke width as size changes
+        </label>
+      </div>
+      <div className="flex flex-col gap-2 text-xs font-medium text-fd-muted-foreground sm:col-span-2 xl:col-span-3">
+        <div className="flex items-center justify-between">
+          Colour
           <button
             type="button"
             onClick={() => update(DEFAULT_STATE)}
-            className="ml-auto rounded-md border px-2 py-1 text-xs"
+            className="rounded-md px-2 py-1 text-xs text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground"
           >
             Reset all
           </button>
         </div>
+        {state.mode === "palette" ? (
+          (["Primary", "Secondary", "Tertiary"] as const).map((role, index) => (
+            <div key={role} className="flex items-center gap-3">
+              <span className="w-20 shrink-0 font-normal">{role}</span>
+              <ColourPicker
+                label={role}
+                value={state.colors[index] ?? ""}
+                onChange={(value) => {
+                  const colors = [...state.colors] as EditorState["colors"];
+                  colors[index] = value;
+                  update({ colors });
+                }}
+              />
+            </div>
+          ))
+        ) : (
+          <ColourPicker
+            label="Colour"
+            value={state.color}
+            allowText
+            onChange={(color) => update({ color })}
+          />
+        )}
       </div>
     </div>
   );

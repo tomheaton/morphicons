@@ -21,9 +21,10 @@ export type {
   ResolveOptions,
   Role,
   Scale,
+  Strokes,
   Weight,
 } from "./icon.ts";
-export { resolveIcon, WEIGHTS } from "./icon.ts";
+export { maskBounds, resolveIcon, WEIGHTS, withFixedStroke } from "./icon.ts";
 export type { PathSegment, PathTransform } from "./path.ts";
 export { parsePath, serializePath, transformPath } from "./path.ts";
 export type { SVGOptions } from "./svg.ts";

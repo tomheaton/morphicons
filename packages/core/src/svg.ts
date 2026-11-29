@@ -1,10 +1,17 @@
-import type { Paint, ResolvedIcon } from "./icon.ts";
+import {
+  maskBounds,
+  type Paint,
+  type ResolvedIcon,
+  withFixedStroke,
+} from "./icon.ts";
 
 export interface SVGOptions {
   /** Width and height, as a number of pixels or any CSS length. */
   size?: number | string;
   /** Accessible name. Without one, the icon is hidden from assistive technology. */
   label?: string;
+  /** Keep strokes the same width in pixels at any numeric `size`, like Lucide's `absoluteStrokeWidth`. */
+  absoluteStrokeWidth?: boolean;
   /** The mask's id. Give each icon on a page its own when they have masks. Defaults to `mi-mask`. */
   id?: string;
 }
@@ -24,9 +31,18 @@ const paintAttributes = (
 
 /** Renders a resolved icon to SVG markup, for plain HTML, server rendering or sprite sheets. */
 export function toSVG(
-  { viewBox, layers, mask }: ResolvedIcon,
-  { size = 24, label, id = "mi-mask" }: SVGOptions = {},
+  icon: ResolvedIcon,
+  {
+    size = 24,
+    label,
+    id = "mi-mask",
+    absoluteStrokeWidth = false,
+  }: SVGOptions = {},
 ): string {
+  const { viewBox, lineCap, lineJoin, layers, mask } =
+    absoluteStrokeWidth && typeof size === "number"
+      ? withFixedStroke(icon, size)
+      : icon;
   const accessibility = label
     ? `role="img" aria-label="${escapeAttribute(label)}"`
     : `aria-hidden="true"`;
@@ -42,7 +58,7 @@ export function toSVG(
 
   let body = paths;
   if (mask.length > 0) {
-    const [x, y, w, h] = viewBox.split(" ");
+    const { x, y, width: w, height: h } = maskBounds(viewBox);
     const shapes = mask
       .map(
         (shape) =>
@@ -52,5 +68,5 @@ export function toSVG(
     body = `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${shapes}</mask><g mask="url(#${maskId})">${paths}</g>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizeValue}" height="${sizeValue}" viewBox="${viewBox}" stroke-linecap="round" stroke-linejoin="round" ${accessibility}>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizeValue}" height="${sizeValue}" viewBox="${viewBox}" stroke-linecap="${lineCap}" stroke-linejoin="${lineJoin}" overflow="visible" ${accessibility}>${body}</svg>`;
 }
