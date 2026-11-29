@@ -192,7 +192,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  apps/example:
+  examples/react:
     dependencies:
       morphicons:
         specifier: workspace:*
