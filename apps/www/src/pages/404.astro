@@ -1,0 +1,8 @@
+---
+import { NotFound } from "@/components/home";
+import Layout from "@/layouts/Layout.astro";
+---
+
+<Layout title="Not Found">
+  <NotFound client:load pathname={Astro.url.pathname} params={Astro.params} />
+</Layout>

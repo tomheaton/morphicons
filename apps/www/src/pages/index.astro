@@ -1,0 +1,44 @@
+---
+import {
+  type IconData,
+  type ResolveOptions,
+  resolveIcon,
+  toSVG,
+} from "morphicons";
+import { moon, sun } from "morphicons/icons";
+import { Home } from "@/components/home";
+import Layout from "@/layouts/Layout.astro";
+import { docsRoute } from "@/lib/shared";
+
+const showcase: (ResolveOptions & { icon: IconData })[] = [
+  { icon: sun },
+  { icon: sun, fill: true },
+  { icon: sun, enclosure: "circle" },
+  { icon: sun, enclosure: "circle", fill: true },
+  { icon: moon },
+  { icon: moon, fill: true },
+  { icon: moon, enclosure: "square" },
+  { icon: moon, enclosure: "square", fill: true },
+];
+
+const description =
+  "Icons with variants, weights and motion, for every framework.";
+---
+
+<Layout title="morphicons" description={description}>
+  <Home client:load pathname={Astro.url.pathname} params={Astro.params}>
+    <div class="flex flex-1 flex-col items-center justify-center gap-6 p-4 text-center">
+      <div class="grid grid-cols-4 gap-6 text-fd-primary">
+        {showcase.map(({ icon, ...options }) => <span set:html={toSVG(resolveIcon(icon, options), { size: 40 })} />)}
+      </div>
+      <h1 class="text-3xl font-bold">morphicons</h1>
+      <p class="max-w-md text-fd-muted-foreground">{description}</p>
+      <a
+        class="rounded-full bg-fd-primary px-4 py-2.5 text-sm font-medium text-fd-primary-foreground"
+        href={docsRoute}
+      >
+        Read the docs
+      </a>
+    </div>
+  </Home>
+</Layout>

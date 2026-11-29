@@ -1,0 +1,39 @@
+---
+title: Usage
+description: Render icons in React or as plain SVG markup.
+---
+
+Icons are data you import, so bundlers only include the icons you use.
+
+## React
+
+```tsx
+import { sun } from "morphicons/icons";
+import { MorphIcon } from "morphicons/react";
+
+<MorphIcon icon={sun} />
+<MorphIcon icon={sun} enclosure="circle" fill />
+<MorphIcon icon={sun} size={32} color="orange" label="Light mode" />
+```
+
+| Prop | Description |
+| --- | --- |
+| `icon` | The icon to draw. |
+| `fill` | Use the filled form. With an enclosure, the icon is cut out of a filled enclosure. |
+| `enclosure` | `"circle"` or `"square"`. |
+| `size` | Width and height. Defaults to `24`. |
+| `color` | Defaults to `currentColor`. |
+| `label` | Accessible name. Without one, the icon is hidden from assistive technology. |
+
+Other `<svg>` attributes pass through.
+
+## Plain SVG
+
+For server rendering, plain HTML or sprite sheets, resolve the icon and render it to a string:
+
+```ts
+import { resolveIcon, toSVG } from "morphicons";
+import { moon } from "morphicons/icons";
+
+const markup = toSVG(resolveIcon(moon, { enclosure: "square" }), { size: 32 });
+```
