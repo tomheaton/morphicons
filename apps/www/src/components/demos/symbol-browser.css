@@ -1,0 +1,161 @@
+/* The page is the ground: no plate. The window is inset top and sides by one gutter and runs off the bottom. */
+.mb-stage .ss-stage {
+  --gutter: 40px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.mb-stage .mb-window {
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  width: 960px;
+  height: 620px;
+  box-shadow: var(--ss-shadow-hero);
+}
+
+.mb-stage .mb-body {
+  padding: 12px 16px 16px;
+}
+
+.mb-stage .mb-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mb-stage .mb-seg {
+  flex: none;
+}
+
+.mb-stage .mb-seg .ss-seg__option {
+  padding: 0 12px;
+}
+
+/* Sidebar */
+
+.mb-stage .mb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px 0;
+}
+
+.mb-stage .mb-side__label {
+  margin: 12px 8px 8px;
+}
+
+.mb-stage .mb-side__label:first-child {
+  margin-top: 4px;
+}
+
+.mb-stage .mb-side__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ss-text-strong);
+}
+
+.mb-stage .mb-side__icon {
+  flex: none;
+  color: var(--ss-icon);
+}
+
+.mb-stage .mb-side__item[data-current] {
+  background: var(--ss-ink-3);
+}
+
+/* Grid */
+
+.mb-stage .mb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+
+.mb-stage .mb-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.mb-stage .mb-tile__face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 76px;
+  border-radius: 10px;
+  background: var(--ss-canvas);
+  color: var(--ss-text-strong);
+}
+
+.mb-stage .mb-tile[data-selected] .mb-tile__face {
+  background: var(--ss-accent);
+  color: #fff;
+}
+
+.mb-stage .mb-tile__name {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--ss-text);
+  white-space: nowrap;
+}
+
+.mb-stage .mb-tile[data-selected] .mb-tile__name {
+  color: var(--ss-text-strong);
+  font-weight: 500;
+}
+
+/* Every variant is mounted and stacked; the current one fades in as the others fade out, staggered across the grid. */
+.mb-stage .mb-symbol {
+  display: grid;
+}
+
+.mb-stage .mb-symbol > svg {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.3s ease var(--delay, 0ms);
+}
+
+.mb-stage .mb-symbol > svg[data-on] {
+  opacity: 1;
+}
+
+/* Compact: no sidebar, the controls move into the content, two columns, the window off the bottom. */
+.mb-stage .ss-stage[data-layout="compact"] {
+  --gutter: 16px;
+}
+
+.mb-stage .ss-stage[data-layout="compact"] .mb-window {
+  width: 326px;
+  height: 520px;
+}
+
+.mb-stage .ss-stage[data-layout="compact"] .mb-controls {
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+
+.mb-stage .ss-stage[data-layout="compact"] .mb-seg .ss-seg__option {
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+
+.mb-stage .ss-stage[data-layout="compact"] .mb-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mb-stage .ss-stage[data-layout="compact"] .ss-window__body {
+  background: var(--ss-surface);
+}
+
+.mb-stage .ss-stage[data-layout="compact"] .mb-tile__face {
+  height: 56px;
+}
