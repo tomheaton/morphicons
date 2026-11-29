@@ -15,6 +15,8 @@ export interface EditorState {
   scale: Scale;
   mode: RenderingMode;
   strokes: Strokes;
+  /** An exact stroke width, or undefined to follow the weight. */
+  strokeWidth?: number;
   absoluteStrokeWidth: boolean;
   color: string;
   colors: [string, string, string];
@@ -29,6 +31,7 @@ export const DEFAULT_STATE: EditorState = {
   scale: "medium",
   mode: "monochrome",
   strokes: "rounded",
+  strokeWidth: undefined,
   absoluteStrokeWidth: false,
   color: "",
   colors: ["#0a84ff", "#30d158", "#ff9f0a"],
@@ -47,8 +50,11 @@ export function reactCode(name: string, state: EditorState): string {
   const props = [`icon={${name}}`];
   if (state.enclosure) props.push(`enclosure="${state.enclosure}"`);
   if (state.fill) props.push("fill");
-  if (state.weight !== DEFAULT_STATE.weight)
+  if (state.strokeWidth !== undefined) {
+    props.push(`strokeWidth={${state.strokeWidth}}`);
+  } else if (state.weight !== DEFAULT_STATE.weight) {
     props.push(`weight="${state.weight}"`);
+  }
   if (state.scale !== DEFAULT_STATE.scale) props.push(`scale="${state.scale}"`);
   if (state.mode !== DEFAULT_STATE.mode) props.push(`mode="${state.mode}"`);
   if (state.strokes !== DEFAULT_STATE.strokes)

@@ -31,6 +31,13 @@ describe("resolveIcon", () => {
     ).toBe(0.75);
   });
 
+  test("takes an exact stroke width over the weight", () => {
+    expect(
+      resolveIcon(box, { weight: "black", strokeWidth: 1.25 }).layers[0]
+        ?.strokeWidth,
+    ).toBe(1.25);
+  });
+
   test("pads the viewBox for a small scale and crops it for a large one", () => {
     expect(resolveIcon(box, { scale: "small" }).viewBox).toBe("-2 -2 28 28");
     expect(resolveIcon(box, { scale: "large" }).viewBox).toBe("1 1 22 22");

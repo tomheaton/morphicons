@@ -66,6 +66,8 @@ export interface ResolveOptions {
   mode?: RenderingMode;
   /** Defaults to `rounded`. */
   strokes?: Strokes;
+  /** An exact stroke width in units of a 24 grid, overriding `weight`. Regular is 2. */
+  strokeWidth?: number;
   /** Defaults to `currentColor`. */
   color?: string;
   /** For `palette`: the primary, secondary and tertiary colours. Missing ones fall back to `color`. */
@@ -166,13 +168,14 @@ export function resolveIcon(
     scale = "medium",
     mode = "monochrome",
     strokes = "rounded",
+    strokeWidth: customStroke,
     color = "currentColor",
     colors = [],
   }: ResolveOptions = {},
 ): ResolvedIcon {
   const { grid } = icon;
   const unit = grid / 24;
-  const strokeWidth = WEIGHTS[weight] * unit;
+  const strokeWidth = (customStroke ?? WEIGHTS[weight]) * unit;
   // An enclosure runs to the grid's edge, so a large scale can't crop into it.
   const padding =
     (enclosure ? Math.max(0, SCALE_PADDING[scale]) : SCALE_PADDING[scale]) *

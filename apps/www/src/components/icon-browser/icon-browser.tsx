@@ -105,6 +105,7 @@ export function IconBrowser() {
     scale: state.scale,
     mode: state.mode,
     strokes: state.strokes,
+    strokeWidth: state.strokeWidth,
     absoluteStrokeWidth: state.absoluteStrokeWidth,
     color: state.color || undefined,
     colors: state.mode === "palette" ? state.colors : undefined,
@@ -303,20 +304,46 @@ function Controls({
         ]}
         onChange={(strokes) => update({ strokes })}
       />
-      <label className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
-        Weight
-        <select
-          value={state.weight}
-          onChange={(event) => update({ weight: event.target.value as Weight })}
-          className={selectClass}
-        >
-          {WEIGHT_NAMES.map((weight) => (
-            <option key={weight} value={weight}>
-              {weight}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
+        <label className="flex flex-col gap-1.5">
+          Weight
+          <select
+            value={state.strokeWidth === undefined ? state.weight : "custom"}
+            onChange={(event) =>
+              update({
+                weight: event.target.value as Weight,
+                strokeWidth: undefined,
+              })
+            }
+            className={selectClass}
+          >
+            {WEIGHT_NAMES.map((weight) => (
+              <option key={weight} value={weight}>
+                {weight}
+              </option>
+            ))}
+            {state.strokeWidth !== undefined && (
+              <option value="custom" disabled>
+                Custom
+              </option>
+            )}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5">
+          Stroke width: {state.strokeWidth ?? WEIGHTS[state.weight]}
+          <input
+            type="range"
+            min={0.5}
+            max={4}
+            step={0.25}
+            value={state.strokeWidth ?? WEIGHTS[state.weight]}
+            onChange={(event) =>
+              update({ strokeWidth: Number(event.target.value) })
+            }
+            className="accent-fd-primary"
+          />
+        </label>
+      </div>
       <label className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
         Rendering
         <select

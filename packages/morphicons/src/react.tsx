@@ -24,7 +24,7 @@ export interface MorphIconProps
     EffectOptions,
     Omit<
       SVGProps<SVGSVGElement>,
-      "fill" | "children" | "scale" | "mode" | "color" | "speed"
+      "fill" | "children" | "scale" | "mode" | "color" | "speed" | "strokeWidth"
     > {
   icon: IconData;
   /** Width and height, as a number of pixels or any CSS length. Defaults to 24. */
@@ -55,6 +55,7 @@ export function MorphIcon({
   scale,
   mode,
   strokes,
+  strokeWidth,
   color,
   colors,
   size = 24,
@@ -75,6 +76,7 @@ export function MorphIcon({
       scale,
       mode,
       strokes,
+      strokeWidth,
       color,
       colors,
     });
@@ -89,6 +91,7 @@ export function MorphIcon({
     scale,
     mode,
     strokes,
+    strokeWidth,
     color,
     colors,
     absoluteStrokeWidth,
