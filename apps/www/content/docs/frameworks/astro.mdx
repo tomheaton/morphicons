@@ -1,0 +1,33 @@
+---
+title: Astro
+description: Works today with toSVG or React islands; a native component is planned.
+---
+
+## Available now
+
+Static icons need no JavaScript. Render them in the component script:
+
+```astro
+---
+import { resolveIcon, toSVG } from "morphicons";
+import { star } from "morphicons/icons";
+---
+
+<span set:html={toSVG(resolveIcon(star, { weight: "bold" }), { id: "star" })} />
+```
+
+Icons with effects can use the React component as an island, with `client:visible`.
+This site's landing page does both.
+
+## Planned
+
+An `morphicons/astro` component that renders on the server and upgrades to the web component only when it has an effect:
+
+```astro
+---
+import { MorphIcon } from "morphicons/astro";
+import { star } from "morphicons/icons";
+---
+
+<MorphIcon icon={star} weight="bold" />
+```

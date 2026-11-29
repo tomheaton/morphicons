@@ -48,6 +48,78 @@
     "text": "`effectFrame(name, time, layerCount, grid)` returns each layer's opacity, transform and how much of it is drawn at a moment in the effect.\nIt is a pure function of time, so any renderer can drive it from its own animation loop."
   },
   {
+    "page": "React",
+    "heading": "React",
+    "path": "/docs/frameworks/react",
+    "text": "Available now, from morphicons/react.\n\n```bash\npnpm add morphicons\n```\n\n```tsx\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react\";\n\n```\n\nWorks with React 19 and later, including server components for icons without effects.\nSee [Usage](/docs/usage) for every prop."
+  },
+  {
+    "page": "HTML and vanilla JavaScript",
+    "heading": "HTML and vanilla JavaScript",
+    "path": "/docs/frameworks/html",
+    "text": "Available now as SVG markup; a DOM helper is planned."
+  },
+  {
+    "page": "HTML and vanilla JavaScript",
+    "heading": "Available now",
+    "path": "/docs/frameworks/html#available-now",
+    "text": "Render markup anywhere JavaScript runs, on the server or in the browser:\n\n```ts\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { heart } from \"morphicons/icons\";\n\nelement.innerHTML = toSVG(resolveIcon(heart, { fill: true }), { size: 24, id: \"like\" });\n```"
+  },
+  {
+    "page": "HTML and vanilla JavaScript",
+    "heading": "Planned",
+    "path": "/docs/frameworks/html#planned",
+    "text": "A `morphicons/dom` entry point that draws into an existing `<svg>` and plays effects on it, with no framework:\n\n```ts\nimport { createIcon } from \"morphicons/dom\";\n\nconst like = createIcon(svgElement, heart, { fill: true });\nlike.play(\"bounce\");\n```\n\nFor plain HTML with no build step, see the [web component](/docs/frameworks/web-component)."
+  },
+  {
+    "page": "Astro",
+    "heading": "Astro",
+    "path": "/docs/frameworks/astro",
+    "text": "Works today with toSVG or React islands; a native component is planned."
+  },
+  {
+    "page": "Astro",
+    "heading": "Available now",
+    "path": "/docs/frameworks/astro#available-now",
+    "text": "Static icons need no JavaScript. Render them in the component script:\n\n```astro\n---\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { star } from \"morphicons/icons\";\n---\n\n<span set:html={toSVG(resolveIcon(star, { weight: \"bold\" }), { id: \"star\" })} />\n```\n\nIcons with effects can use the React component as an island, with `client:visible`.\nThis site's landing page does both."
+  },
+  {
+    "page": "Astro",
+    "heading": "Planned",
+    "path": "/docs/frameworks/astro#planned",
+    "text": "An `morphicons/astro` component that renders on the server and upgrades to the web component only when it has an effect:\n\n```astro\n---\nimport { MorphIcon } from \"morphicons/astro\";\nimport { star } from \"morphicons/icons\";\n---\n\n```"
+  },
+  {
+    "page": "React Native",
+    "heading": "React Native",
+    "path": "/docs/frameworks/react-native",
+    "text": "Planned, drawn with react-native-svg and animated with Reanimated.\n\n\n```tsx\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react-native\";\n\n```\n\nThe props match the React component.\nIcons draw with `react-native-svg`, and effects run on the UI thread through Reanimated's `useAnimatedProps`, driven by the same `effectFrame` function as the web.\nBoth are optional peer dependencies, so apps without effects don't need Reanimated.\nIt will need Metro with package `exports`, the default since React Native 0.79."
+  },
+  {
+    "page": "Vue",
+    "heading": "Vue",
+    "path": "/docs/frameworks/vue",
+    "text": "Planned, as a Vue 3 component.\n\n\n```vue\n<script setup lang=\"ts\">\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/vue\";\n</script>\n\n<template>\n</template>\n```\n\nThe props match the React component, and it works in Nuxt."
+  },
+  {
+    "page": "Svelte",
+    "heading": "Svelte",
+    "path": "/docs/frameworks/svelte",
+    "text": "Planned, as a Svelte 5 component.\n\n\n```svelte\n<script lang=\"ts\">\n  import { heart } from \"morphicons/icons\";\n  import MorphIcon from \"morphicons/svelte\";\n</script>\n\n```\n\nThe props match the React component, and it works in SvelteKit."
+  },
+  {
+    "page": "Solid",
+    "heading": "Solid",
+    "path": "/docs/frameworks/solid",
+    "text": "Planned, as a Solid component.\n\n\n```tsx\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/solid\";\n\n```\n\nThe props match the React component, and it works in SolidStart."
+  },
+  {
+    "page": "Web component",
+    "heading": "Web component",
+    "path": "/docs/frameworks/web-component",
+    "text": "Planned, a <morph-icon> element for plain HTML, Angular and anything else.\n\n\n```html\n<script type=\"module\">\n  import { defineMorphIcon } from \"morphicons/element\";\n  defineMorphIcon();\n</script>\n\n<morph-icon name=\"heart\" fill weight=\"semibold\" label=\"Like\"></morph-icon>\n```\n\nAttributes match the React props.\nCall `element.play(\"bounce\")` to play an effect.\nBecause the element looks icons up by name, it bundles every icon; framework entry points stay tree-shaken."
+  },
+  {
     "page": "MCP server",
     "heading": "MCP server",
     "path": "/docs/mcp",

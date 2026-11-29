@@ -1,0 +1,13 @@
+{
+  "title": "Frameworks",
+  "pages": [
+    "react",
+    "html",
+    "astro",
+    "react-native",
+    "vue",
+    "svelte",
+    "solid",
+    "web-component"
+  ]
+}

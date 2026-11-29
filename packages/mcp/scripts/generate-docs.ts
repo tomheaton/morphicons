@@ -64,12 +64,26 @@ function parsePage(slug: string, source: string): DocsSection[] {
   return sections;
 }
 
-export async function buildDocsIndex(): Promise<DocsSection[]> {
+// Page slugs in the order the sidebar shows them, following folders through their own meta.json.
+async function listPages(folder = ""): Promise<string[]> {
   const meta = JSON.parse(
-    await readFile(new URL("meta.json", DOCS_DIR), "utf8"),
+    await readFile(new URL(`${folder}meta.json`, DOCS_DIR), "utf8"),
   ) as { pages: string[] };
+  const slugs = await Promise.all(
+    meta.pages.map(async (name) => {
+      try {
+        return await listPages(`${folder}${name}/`);
+      } catch {
+        return [`${folder}${name}`];
+      }
+    }),
+  );
+  return slugs.flat();
+}
+
+export async function buildDocsIndex(): Promise<DocsSection[]> {
   const pages = await Promise.all(
-    meta.pages.map(async (slug) =>
+    (await listPages()).map(async (slug) =>
       parsePage(slug, await readFile(new URL(`${slug}.mdx`, DOCS_DIR), "utf8")),
     ),
   );

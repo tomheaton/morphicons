@@ -1,0 +1,28 @@
+---
+title: HTML and vanilla JavaScript
+description: Available now as SVG markup; a DOM helper is planned.
+---
+
+## Available now
+
+Render markup anywhere JavaScript runs, on the server or in the browser:
+
+```ts
+import { resolveIcon, toSVG } from "morphicons";
+import { heart } from "morphicons/icons";
+
+element.innerHTML = toSVG(resolveIcon(heart, { fill: true }), { size: 24, id: "like" });
+```
+
+## Planned
+
+A `morphicons/dom` entry point that draws into an existing `<svg>` and plays effects on it, with no framework:
+
+```ts
+import { createIcon } from "morphicons/dom";
+
+const like = createIcon(svgElement, heart, { fill: true });
+like.play("bounce");
+```
+
+For plain HTML with no build step, see the [web component](/docs/frameworks/web-component).

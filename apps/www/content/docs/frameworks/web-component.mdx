@@ -1,0 +1,19 @@
+---
+title: Web component
+description: Planned, a <morph-icon> element for plain HTML, Angular and anything else.
+---
+
+<Callout title="Planned">This entry point doesn't exist yet. The API below is the plan.</Callout>
+
+```html
+<script type="module">
+  import { defineMorphIcon } from "morphicons/element";
+  defineMorphIcon();
+</script>
+
+<morph-icon name="heart" fill weight="semibold" label="Like"></morph-icon>
+```
+
+Attributes match the React props.
+Call `element.play("bounce")` to play an effect.
+Because the element looks icons up by name, it bundles every icon; framework entry points stay tree-shaken.
