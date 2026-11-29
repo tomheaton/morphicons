@@ -1,0 +1,14 @@
+---
+import { Home } from "@/components/home";
+import { IconBrowser } from "@/components/icon-browser/icon-browser";
+import Layout from "@/layouts/Layout.astro";
+---
+
+<Layout
+  title="Icons · morphicons"
+  description="Browse and search every morphicons icon, and change its fill, container, weight, colour and effect."
+>
+  <Home client:load pathname={Astro.url.pathname} params={Astro.params}>
+    <IconBrowser client:load />
+  </Home>
+</Layout>

@@ -7,6 +7,10 @@ export function baseOptions(): BaseLayoutProps {
       // JSX supported
       title: appName,
     },
+    links: [
+      { text: "Icons", url: "/icons", active: "nested-url" },
+      { text: "Docs", url: "/docs", active: "nested-url" },
+    ],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
 }
