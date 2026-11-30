@@ -94,3 +94,37 @@ describe("docs index", () => {
     expect(docs).toEqual(await buildDocsIndex());
   });
 });
+
+describe("get_icon stroke options", () => {
+  test("applies square strokes and an exact stroke width", async () => {
+    const client = await connect();
+    const result = await client.callTool({
+      name: "get_icon",
+      arguments: { name: "heart", strokes: "square", strokeWidth: 1.5 },
+    });
+    const output = textOf(result);
+    expect(output).toContain(`stroke-linecap="square"`);
+    expect(output).toContain(`stroke-width="1.5"`);
+    expect(output).toContain(
+      `<MorphIcon icon={heart} strokeWidth={1.5} strokes="square" />`,
+    );
+  });
+
+  test("keeps the stroke width in pixels when asked", async () => {
+    const client = await connect();
+    const scaled = textOf(
+      await client.callTool({
+        name: "get_icon",
+        arguments: { name: "heart", size: 48 },
+      }),
+    );
+    const fixed = textOf(
+      await client.callTool({
+        name: "get_icon",
+        arguments: { name: "heart", size: 48, absoluteStrokeWidth: true },
+      }),
+    );
+    expect(fixed).not.toEqual(scaled);
+    expect(fixed).toContain("absoluteStrokeWidth size={48}");
+  });
+});

@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   type Enclosure,
   resolveIcon,
+  type Strokes,
   toSVG,
   WEIGHTS,
   type Weight,
@@ -14,16 +15,29 @@ const text = (value: string) => ({
   content: [{ type: "text" as const, text: value }],
 });
 
-const usage = (
-  name: string,
-  fill: boolean,
-  enclosure?: Enclosure,
-  weight?: Weight,
-): string => {
+interface IconOptions {
+  fill: boolean;
+  enclosure?: Enclosure;
+  weight: Weight;
+  strokes: Strokes;
+  strokeWidth?: number;
+  absoluteStrokeWidth: boolean;
+  size: number;
+}
+
+/** React code for the icon, with only the props that differ from the defaults. */
+const usage = (name: string, options: IconOptions): string => {
   const props = [`icon={${name}}`];
-  if (enclosure) props.push(`enclosure="${enclosure}"`);
-  if (weight && weight !== "regular") props.push(`weight="${weight}"`);
-  if (fill) props.push("fill");
+  if (options.enclosure) props.push(`enclosure="${options.enclosure}"`);
+  if (options.fill) props.push("fill");
+  if (options.strokeWidth !== undefined) {
+    props.push(`strokeWidth={${options.strokeWidth}}`);
+  } else if (options.weight !== "regular") {
+    props.push(`weight="${options.weight}"`);
+  }
+  if (options.strokes !== "rounded") props.push(`strokes="${options.strokes}"`);
+  if (options.absoluteStrokeWidth) props.push("absoluteStrokeWidth");
+  if (options.size !== 24) props.push(`size={${options.size}}`);
   return [
     `import { ${name} } from "morphicons/icons";`,
     `import { MorphIcon } from "morphicons/react";`,
@@ -66,18 +80,46 @@ export function createServer(): McpServer {
     {
       title: "Get icon",
       description:
-        "Get an icon's SVG markup and React usage code. Every icon has an outline and a filled form, nine weights from ultralight to black, and can sit in a circle or square enclosure.",
+        "Get an icon's SVG markup and React usage code. Every icon has an outline and a filled form, nine weights from ultralight to black, rounded or square strokes, and can sit in a circle or square enclosure.",
       inputSchema: {
         name: z.string().max(50),
         fill: z.boolean().default(false),
         enclosure: z.enum(["circle", "square"]).optional(),
         weight: z
           .enum(Object.keys(WEIGHTS) as [Weight, ...Weight[]])
-          .default("regular"),
+          .default("regular")
+          .describe("Stroke weight. Ignored when strokeWidth is set."),
+        strokes: z
+          .enum(["rounded", "square"])
+          .default("rounded")
+          .describe("Rounded or square line ends and corners."),
+        strokeWidth: z
+          .number()
+          .min(0.25)
+          .max(6)
+          .optional()
+          .describe(
+            "An exact stroke width in units of a 24 grid, overriding weight. Regular is 2.",
+          ),
+        absoluteStrokeWidth: z
+          .boolean()
+          .default(false)
+          .describe(
+            "Keep strokes the same width in pixels at any size, instead of scaling with the icon.",
+          ),
+        size: z
+          .number()
+          .int()
+          .min(8)
+          .max(512)
+          .default(24)
+          .describe("Width and height in pixels."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async ({ name, fill, enclosure, weight }) => {
+    async (options) => {
+      const { name, fill, enclosure, weight, strokes, strokeWidth, size } =
+        options;
       const entry = catalog.find((candidate) => candidate.name === name);
       if (!entry) {
         return {
@@ -85,10 +127,17 @@ export function createServer(): McpServer {
           isError: true,
         };
       }
-      const svg = toSVG(resolveIcon(entry.icon, { fill, enclosure, weight }));
-      return text(
-        `SVG:\n${svg}\n\nReact:\n${usage(name, fill, enclosure, weight)}`,
+      const svg = toSVG(
+        resolveIcon(entry.icon, {
+          fill,
+          enclosure,
+          weight,
+          strokes,
+          strokeWidth,
+        }),
+        { size, absoluteStrokeWidth: options.absoluteStrokeWidth },
       );
+      return text(`SVG:\n${svg}\n\nReact:\n${usage(name, options)}`);
     },
   );
 
