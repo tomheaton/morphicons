@@ -1,0 +1,19 @@
+{
+  "name": "@morphicons/core",
+  "description": "The morphicons engine: path parsing, icon resolution and SVG output, with no DOM or framework dependency.",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

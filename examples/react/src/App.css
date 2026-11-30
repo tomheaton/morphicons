@@ -1,0 +1,29 @@
+main {
+  padding: 32px 16px;
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 32px;
+  color: var(--text-h);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+figure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  padding: 24px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--accent);
+}

@@ -1,0 +1,18 @@
+---
+title: React Native
+description: Planned, drawn with react-native-svg and animated with Reanimated.
+---
+
+<Callout title="Planned">This entry point doesn't exist yet. The API below is the plan.</Callout>
+
+```tsx
+import { heart } from "morphicons/icons";
+import { MorphIcon } from "morphicons/react-native";
+
+<MorphIcon icon={heart} fill weight="semibold" effect="bounce" trigger={likes} />
+```
+
+The props match the React component.
+Icons draw with `react-native-svg`, and effects run on the UI thread through Reanimated's `useAnimatedProps`, driven by the same `effectFrame` function as the web.
+Both are optional peer dependencies, so apps without effects don't need Reanimated.
+It will need Metro with package `exports`, the default since React Native 0.79.

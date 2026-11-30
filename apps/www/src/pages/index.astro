@@ -1,0 +1,355 @@
+---
+import {
+  type IconData,
+  type ResolveOptions,
+  resolveIcon,
+  toSVG,
+  WEIGHTS,
+  type Weight,
+} from "morphicons";
+import { gear, heart, sun } from "morphicons/icons";
+import EffectsPlayground from "@/components/demos/effects-playground";
+import ReadingList from "@/components/demos/reading-list";
+import SymbolBrowser from "@/components/demos/symbol-browser";
+import { Home } from "@/components/home";
+import Layout from "@/layouts/Layout.astro";
+import { docsRoute, gitConfig } from "@/lib/shared";
+
+const description =
+  "Icons with variants, weights and motion, for every framework.";
+
+// Every icon rendered on the server gets its own mask id, since several share the page.
+let ids = 0;
+const svg = (icon: IconData, options: ResolveOptions, size: number) =>
+  toSVG(resolveIcon(icon, options), { size, id: `mi-${ids++}` });
+
+const mark = svg(sun, { enclosure: "circle", fill: true, color: "#fff" }, 52);
+
+const weights = Object.keys(WEIGHTS) as Weight[];
+
+const modes: { name: string; options: ResolveOptions }[] = [
+  { name: "monochrome", options: {} },
+  { name: "hierarchical", options: { mode: "hierarchical" } },
+  {
+    name: "palette",
+    options: { mode: "palette", colors: ["#0a84ff", "#ff9f0a"] },
+  },
+];
+
+const variants: {
+  name: string;
+  icon: IconData;
+  enclosure?: "circle" | "square";
+  fill?: boolean;
+}[] = [
+  { name: "heart", icon: heart },
+  { name: "heart.fill", icon: heart, fill: true },
+  { name: "heart.circle", icon: heart, enclosure: "circle" },
+  { name: "heart.circle.fill", icon: heart, enclosure: "circle", fill: true },
+  { name: "heart.square", icon: heart, enclosure: "square" },
+  { name: "heart.square.fill", icon: heart, enclosure: "square", fill: true },
+];
+---
+
+<Layout title="morphicons" description={description}>
+  <Home client:load pathname={Astro.url.pathname} params={Astro.params}>
+    <main class="mi-page">
+      <section class="mi-intro">
+        <span class="mi-mark" set:html={mark} />
+        <h1>morphicons</h1>
+        <p>
+          morphicons is a set of icons designed to work the same way in every
+          framework. Each icon comes in an outline and a filled form, and in
+          circle and square enclosures, so a single name gives you a consistent
+          family. The engine is plain TypeScript with no DOM or framework
+          dependency, so the same icons render in React, as plain SVG markup,
+          and soon in React Native, Vue and Svelte.
+        </p>
+        <div class="mi-actions">
+          <a class="mi-button mi-button--primary" href={docsRoute}>Get started</a>
+          <a
+            class="mi-button"
+            href={`https://github.com/${gitConfig.user}/${gitConfig.repo}`}
+          >
+            View on GitHub
+          </a>
+        </div>
+      </section>
+
+      <div class="mi-shot">
+        <SymbolBrowser client:only="react" />
+      </div>
+
+      <section class="mi-feature">
+        <h2>Variants</h2>
+        <p>
+          Every icon has an outline and a filled form. Put it in a circle or a
+          square and the icon is centred and scaled to fit. When the enclosure
+          is filled, the icon is cut out of it, so it reads on any background.
+          Variants are named the way SF Symbols names them, so <code>heart.circle.fill</code> is a filled circle with a heart cut out.
+        </p>
+        <div class="mi-variants">
+          {
+            variants.map(({ name, icon, ...options }) => (
+              <figure>
+                <span set:html={svg(icon, options, 44)} />
+                <figcaption>{name}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="mi-feature">
+        <h2>Weights and scales</h2>
+        <p>
+          Nine weights, from ultralight to black, match the weights of the
+          system font, so an icon sits comfortably beside text of any weight.
+          Three scales, small, medium and large, size it against the text
+          around it.
+        </p>
+        <div class="mi-weights">
+          {
+            weights.map((weight) => (
+              <figure>
+                <span set:html={svg(gear, { weight }, 36)} />
+                <figcaption>{weight}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="mi-feature">
+        <h2>Rendering modes</h2>
+        <p>
+          Icons are drawn in layers with a primary and a secondary role.
+          Monochrome draws every layer in one colour. Hierarchical fades the
+          secondary layers to add depth with a single colour. Palette gives
+          each role its own colour.
+        </p>
+        <div class="mi-variants">
+          {
+            modes.map(({ name, options }) => (
+              <figure>
+                <span set:html={svg(sun, { ...options, weight: "medium" }, 44)} />
+                <figcaption>{name}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="mi-feature">
+        <h2>Effects</h2>
+        <p>
+          Bounce, pulse, scale, wiggle, rotate, breathe, variable colour, and
+          draw on and off. Each effect is a pure function of time, so every
+          renderer plays it from its own animation loop, and it can run through
+          an icon layer by layer. Hover a tile to play it.
+        </p>
+        <div class="mi-variants mi-effects">
+          <EffectsPlayground client:only="react" />
+        </div>
+      </section>
+
+      <section class="mi-feature">
+        <h2>In place</h2>
+        <p>
+          Icons do their work inside your interface: in sidebars, lists, tab
+          bars and buttons. The same component draws them in a web app on the
+          desktop and on a phone, so a bookmark fills the same way wherever it
+          is tapped.
+        </p>
+      </section>
+
+      <div class="mi-figure">
+        <ReadingList client:only="react" />
+      </div>
+
+      <section class="mi-feature">
+        <h2>Light by design</h2>
+        <p>
+          Icons are data you import, so your bundle only carries the icons you
+          use. The React component adds about 3 KB, and plain SVG output needs
+          no JavaScript at all: this page's variants above are rendered on the
+          server.
+        </p>
+      </section>
+
+      <section class="mi-feature">
+        <h2>Coming next</h2>
+        <p>
+          Morphing from one icon to another, and entry points for React
+          Native, Vue, Svelte and a web component, all on the same engine.
+        </p>
+      </section>
+    </main>
+  </Home>
+</Layout>
+
+<style>
+  .mi-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 72px 16px 120px;
+  }
+
+  .mi-intro,
+  .mi-feature {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .mi-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .mi-mark {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 24px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #3b9bff, #0a5ce0);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.25) inset,
+      0 12px 32px -12px rgb(10 92 224 / 0.7);
+  }
+
+  .mi-intro h1 {
+    margin-bottom: 20px;
+    font-size: 48px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .mi-intro p,
+  .mi-feature p {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--color-fd-muted-foreground);
+  }
+
+  .mi-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .mi-button {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--color-fd-border);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .mi-button--primary {
+    border-color: transparent;
+    background: var(--color-fd-primary);
+    color: var(--color-fd-primary-foreground);
+  }
+
+  .mi-shot {
+    width: 100%;
+    max-width: 1040px;
+    margin: 56px 0 24px;
+  }
+
+  .mi-feature {
+    margin-top: 72px;
+  }
+
+  .mi-figure {
+    width: 100%;
+    max-width: 720px;
+    margin-top: 32px;
+  }
+
+  .mi-feature h2 {
+    margin-bottom: 16px;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .mi-feature code {
+    font-size: 0.9em;
+    color: var(--color-fd-foreground);
+  }
+
+  .mi-variants {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .mi-effects {
+    display: block;
+  }
+
+  .mi-weights {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 32px;
+  }
+
+  .mi-weights figure {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .mi-weights figcaption {
+    font-size: 11px;
+    color: var(--color-fd-muted-foreground);
+  }
+
+  .mi-variants figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    padding: 28px 8px 18px;
+    border-radius: 16px;
+    background: var(--color-fd-card);
+    border: 1px solid var(--color-fd-border);
+  }
+
+  .mi-variants figcaption {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 13px;
+    color: var(--color-fd-muted-foreground);
+  }
+
+  @media (max-width: 640px) {
+    .mi-intro h1 {
+      font-size: 36px;
+    }
+
+    .mi-intro p,
+    .mi-feature p {
+      font-size: 17px;
+    }
+
+    .mi-variants {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mi-weights {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      row-gap: 16px;
+    }
+  }
+</style>

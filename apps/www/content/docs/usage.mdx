@@ -1,0 +1,71 @@
+---
+title: Usage
+description: Render icons in React or as plain SVG markup, with weights, rendering modes and effects.
+---
+
+Icons are data you import, so bundlers only include the icons you use.
+
+## Variants
+
+Every icon has an outline and a filled form, and can sit in a circle or a square.
+A filled enclosure cuts the icon out, so it reads on any background.
+
+<Variants icon="heart" />
+
+## React
+
+```tsx
+import { sun } from "morphicons/icons";
+import { MorphIcon } from "morphicons/react";
+
+<MorphIcon icon={sun} />
+<MorphIcon icon={sun} enclosure="circle" fill />
+<MorphIcon icon={sun} size={32} color="orange" label="Light mode" />
+<MorphIcon icon={sun} weight="bold" mode="hierarchical" />
+<MorphIcon icon={sun} effect="bounce" trigger={clicks} />
+```
+
+| Prop | Description |
+| --- | --- |
+| `icon` | The icon to draw. |
+| `fill` | Use the filled form. With an enclosure, the icon is cut out of a filled enclosure. |
+| `enclosure` | `"circle"` or `"square"`. |
+| `weight` | `ultralight`, `thin`, `light`, `regular`, `medium`, `semibold`, `bold`, `heavy` or `black`. Defaults to `regular`. |
+| `strokeWidth` | An exact stroke width on the 24-unit grid, overriding `weight`. Regular is `2`. |
+| `scale` | `small`, `medium` or `large`, the icon's size against the text beside it. Defaults to `medium`. |
+| `mode` | `monochrome`, `hierarchical` or `palette`. Defaults to `monochrome`. |
+| `colors` | For `palette`: the primary, secondary and tertiary colours. |
+| `size` | Width and height. Defaults to `24`. |
+| `color` | Defaults to `currentColor`. |
+| `label` | Accessible name. Without one, the icon is hidden from assistive technology. |
+| `effect` | `bounce`, `pulse`, `scale`, `wiggle`, `rotate`, `breathe`, `variable-color`, `draw-on` or `draw-off`. Plays on mount. |
+| `trigger` | Plays the effect again whenever it changes, such as a click count. |
+| `repeat` | Repeat the effect until it is removed. |
+| `byLayer` | Run the effect through the icon one layer at a time. |
+| `speed` | Above 1 plays the effect faster. |
+
+Effects don't play when the reader has asked for reduced motion.
+
+Other `<svg>` attributes pass through.
+
+## Plain SVG
+
+For server rendering, plain HTML or sprite sheets, resolve the icon and render it to a string:
+
+```ts
+import { resolveIcon, toSVG } from "morphicons";
+import { moon } from "morphicons/icons";
+
+const markup = toSVG(resolveIcon(moon, { enclosure: "square", weight: "light" }), {
+  size: 32,
+  id: "moon-mask",
+});
+```
+
+Filled forms and filled enclosures cut shapes out with an SVG mask.
+Give each icon on a page its own `id` so their masks don't collide.
+
+## Effects in other renderers
+
+`effectFrame(name, time, layerCount, grid)` returns each layer's opacity, transform and how much of it is drawn at a moment in the effect.
+It is a pure function of time, so any renderer can drive it from its own animation loop.

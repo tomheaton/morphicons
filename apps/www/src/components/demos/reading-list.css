@@ -1,0 +1,167 @@
+/* The page is the ground. One gutter for the window's top and left and the phone's right. */
+.rl-stage .ss-stage {
+  --gutter: 32px;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Pinned top-left, runs off the bottom */
+.rl-stage .rl-window {
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  width: 560px;
+  height: 500px;
+  box-shadow: var(--ss-shadow-hero);
+}
+
+.rl-stage .rl-desktop {
+  display: flex;
+  height: 100%;
+  background: var(--ss-surface);
+}
+
+.rl-stage .rl-side {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 2px;
+  width: 148px;
+  padding: 16px 10px;
+  border-right: 1px solid var(--ss-line);
+  background: var(--ss-canvas);
+}
+
+.rl-stage .rl-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ss-text-strong);
+}
+
+.rl-stage .rl-nav[data-current] {
+  background: var(--ss-ink-3);
+}
+
+.rl-stage .rl-nav__icon {
+  flex: none;
+  color: var(--ss-icon);
+}
+
+.rl-stage .rl-nav[data-current] .rl-nav__icon {
+  color: var(--ss-accent);
+}
+
+.rl-stage .rl-nav__count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ss-text);
+}
+
+.rl-stage .rl-list {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 20px 0;
+}
+
+.rl-stage .rl-list__title {
+  margin-bottom: 12px;
+}
+
+.rl-stage .rl-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  border-bottom: 1px solid var(--ss-line-faint);
+}
+
+.rl-stage .rl-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rl-stage .rl-row__body:has(.rl-row__title) {
+  gap: 2px;
+}
+
+.rl-stage .rl-row__title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ss-text-strong);
+}
+
+/* Both forms stay mounted and crossfade, so the bookmark fills in place. */
+.rl-stage .rl-bookmark {
+  display: grid;
+  flex: none;
+  color: var(--ss-icon);
+}
+
+.rl-stage .rl-bookmark > svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.24s ease;
+}
+
+.rl-stage .rl-bookmark > svg:last-child {
+  opacity: 0;
+  color: var(--ss-accent);
+}
+
+.rl-stage .rl-bookmark[data-on] > svg:first-child {
+  opacity: 0;
+}
+
+.rl-stage .rl-bookmark[data-on] > svg:last-child {
+  opacity: 1;
+}
+
+/* The phone straddles the window's right edge, about a third outside, over the rows' placeholder lines. */
+.rl-stage .rl-phone {
+  position: absolute;
+  top: 72px;
+  right: var(--gutter);
+  box-shadow:
+    var(--ss-shadow-satellite),
+    0 30px 50px -20px rgb(0 0 0 / 0.35);
+}
+
+.rl-stage .rl-screen {
+  position: absolute;
+  inset: 0;
+  padding-top: 58px;
+  background: var(--ss-surface);
+}
+
+.rl-stage .rl-screen__title {
+  padding: 8px 18px 12px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 40px;
+  color: var(--ss-text-strong);
+}
+
+.rl-stage .rl-screen__save {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+}
+
+/* Compact: the phone alone, whole across, pinned a gutter from the top and off the bottom. */
+.rl-stage .ss-stage[data-layout="compact"] {
+  --gutter: 16px;
+}
+
+.rl-stage .ss-stage[data-layout="compact"] .rl-phone {
+  top: var(--gutter);
+}

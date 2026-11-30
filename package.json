@@ -1,18 +1,21 @@
 {
-  "name": "morphicons",
+  "name": "morphicons-monorepo",
   "private": true,
-  "workspaces": [
-    "example",
-    "morphicons",
-    "www"
-  ],
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
-    "format": "prettier --write .",
-    "clean": "rm -rf node_modules"
+    "dev": "pnpm --recursive --parallel dev",
+    "build": "pnpm --recursive build",
+    "test": "pnpm --recursive test",
+    "typecheck": "pnpm --recursive typecheck",
+    "check": "biome check",
+    "fix": "biome check --write"
   },
   "devDependencies": {
-    "prettier": "^3.3.2",
-    "prettier-plugin-organize-imports": "^3.2.4",
-    "prettier-plugin-tailwindcss": "^0.6.4"
+    "@biomejs/biome": "^2.6.9",
+    "typescript": "^7.0.2"
   }
 }

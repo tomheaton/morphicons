@@ -1,0 +1,25 @@
+export type {
+  EffectName,
+  EffectOptions,
+  Enclosure,
+  IconData,
+  IconLayer,
+  LayerFrame,
+  RenderingMode,
+  ResolvedIcon,
+  ResolveOptions,
+  Role,
+  Scale,
+  Strokes,
+  SVGOptions,
+  Weight,
+} from "@morphicons/core";
+export {
+  EFFECTS,
+  effectDuration,
+  effectFrame,
+  resolveIcon,
+  toSVG,
+  WEIGHTS,
+  withFixedStroke,
+} from "@morphicons/core";

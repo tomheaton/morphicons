@@ -1,0 +1,146 @@
+[
+  {
+    "page": "Introduction",
+    "heading": "Introduction",
+    "path": "/docs",
+    "text": "Icons with variants, weights and motion, for every framework.\n\nmorphicons aims to bring the ideas behind Apple's [SF Symbols](https://developer.apple.com/sf-symbols/) to every platform: one icon set with consistent variants, weights, rendering modes and animations, usable from React, React Native, Vue, Svelte or plain HTML.\n\nThe engine is plain TypeScript with no DOM or framework dependency.\nIt turns icon data and options into path data, and each framework entry point only has to draw that path."
+  },
+  {
+    "page": "Introduction",
+    "heading": "Install",
+    "path": "/docs#install",
+    "text": "```bash\npnpm add morphicons\n```"
+  },
+  {
+    "page": "Introduction",
+    "heading": "Status",
+    "path": "/docs#status",
+    "text": "morphicons is early.\nToday it has 20 icons based on Lucide.\nEach has nine weights, an outline and a filled form, circle and square enclosures, three rendering modes and nine effects, in React and as plain SVG markup.\nMorphing between icons, and entry points for React Native, Vue, Svelte and a web component, are next."
+  },
+  {
+    "page": "Usage",
+    "heading": "Usage",
+    "path": "/docs/usage",
+    "text": "Render icons in React or as plain SVG markup, with weights, rendering modes and effects.\n\nIcons are data you import, so bundlers only include the icons you use."
+  },
+  {
+    "page": "Usage",
+    "heading": "Variants",
+    "path": "/docs/usage#variants",
+    "text": "Every icon has an outline and a filled form, and can sit in a circle or a square.\nA filled enclosure cuts the icon out, so it reads on any background."
+  },
+  {
+    "page": "Usage",
+    "heading": "React",
+    "path": "/docs/usage#react",
+    "text": "```tsx\nimport { sun } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react\";\n\n```\n\n| Prop | Description |\n| --- | --- |\n| `icon` | The icon to draw. |\n| `fill` | Use the filled form. With an enclosure, the icon is cut out of a filled enclosure. |\n| `enclosure` | `\"circle\"` or `\"square\"`. |\n| `weight` | `ultralight`, `thin`, `light`, `regular`, `medium`, `semibold`, `bold`, `heavy` or `black`. Defaults to `regular`. |\n| `strokeWidth` | An exact stroke width on the 24-unit grid, overriding `weight`. Regular is `2`. |\n| `scale` | `small`, `medium` or `large`, the icon's size against the text beside it. Defaults to `medium`. |\n| `mode` | `monochrome`, `hierarchical` or `palette`. Defaults to `monochrome`. |\n| `colors` | For `palette`: the primary, secondary and tertiary colours. |\n| `size` | Width and height. Defaults to `24`. |\n| `color` | Defaults to `currentColor`. |\n| `label` | Accessible name. Without one, the icon is hidden from assistive technology. |\n| `effect` | `bounce`, `pulse`, `scale`, `wiggle`, `rotate`, `breathe`, `variable-color`, `draw-on` or `draw-off`. Plays on mount. |\n| `trigger` | Plays the effect again whenever it changes, such as a click count. |\n| `repeat` | Repeat the effect until it is removed. |\n| `byLayer` | Run the effect through the icon one layer at a time. |\n| `speed` | Above 1 plays the effect faster. |\n\nEffects don't play when the reader has asked for reduced motion.\n\nOther `<svg>` attributes pass through."
+  },
+  {
+    "page": "Usage",
+    "heading": "Plain SVG",
+    "path": "/docs/usage#plain-svg",
+    "text": "For server rendering, plain HTML or sprite sheets, resolve the icon and render it to a string:\n\n```ts\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { moon } from \"morphicons/icons\";\n\nconst markup = toSVG(resolveIcon(moon, { enclosure: \"square\", weight: \"light\" }), {\n  size: 32,\n  id: \"moon-mask\",\n});\n```\n\nFilled forms and filled enclosures cut shapes out with an SVG mask.\nGive each icon on a page its own `id` so their masks don't collide."
+  },
+  {
+    "page": "Usage",
+    "heading": "Effects in other renderers",
+    "path": "/docs/usage#effects-in-other-renderers",
+    "text": "`effectFrame(name, time, layerCount, grid)` returns each layer's opacity, transform and how much of it is drawn at a moment in the effect.\nIt is a pure function of time, so any renderer can drive it from its own animation loop."
+  },
+  {
+    "page": "React",
+    "heading": "React",
+    "path": "/docs/frameworks/react",
+    "text": "Available now, from morphicons/react.\n\n```bash\npnpm add morphicons\n```\n\n```tsx\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react\";\n\n```\n\nWorks with React 19 and later, including server components for icons without effects.\nSee [Usage](/docs/usage) for every prop."
+  },
+  {
+    "page": "HTML and vanilla JavaScript",
+    "heading": "HTML and vanilla JavaScript",
+    "path": "/docs/frameworks/html",
+    "text": "Available now as SVG markup; a DOM helper is planned."
+  },
+  {
+    "page": "HTML and vanilla JavaScript",
+    "heading": "Available now",
+    "path": "/docs/frameworks/html#available-now",
+    "text": "Render markup anywhere JavaScript runs, on the server or in the browser:\n\n```ts\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { heart } from \"morphicons/icons\";\n\nelement.innerHTML = toSVG(resolveIcon(heart, { fill: true }), { size: 24, id: \"like\" });\n```"
+  },
+  {
+    "page": "HTML and vanilla JavaScript",
+    "heading": "Planned",
+    "path": "/docs/frameworks/html#planned",
+    "text": "A `morphicons/dom` entry point that draws into an existing `<svg>` and plays effects on it, with no framework:\n\n```ts\nimport { createIcon } from \"morphicons/dom\";\n\nconst like = createIcon(svgElement, heart, { fill: true });\nlike.play(\"bounce\");\n```\n\nFor plain HTML with no build step, see the [web component](/docs/frameworks/web-component)."
+  },
+  {
+    "page": "Astro",
+    "heading": "Astro",
+    "path": "/docs/frameworks/astro",
+    "text": "Works today with toSVG or React islands; a native component is planned."
+  },
+  {
+    "page": "Astro",
+    "heading": "Available now",
+    "path": "/docs/frameworks/astro#available-now",
+    "text": "Static icons need no JavaScript. Render them in the component script:\n\n```astro\n---\nimport { resolveIcon, toSVG } from \"morphicons\";\nimport { star } from \"morphicons/icons\";\n---\n\n<span set:html={toSVG(resolveIcon(star, { weight: \"bold\" }), { id: \"star\" })} />\n```\n\nIcons with effects can use the React component as an island, with `client:visible`.\nThis site's landing page does both."
+  },
+  {
+    "page": "Astro",
+    "heading": "Planned",
+    "path": "/docs/frameworks/astro#planned",
+    "text": "An `morphicons/astro` component that renders on the server and upgrades to the web component only when it has an effect:\n\n```astro\n---\nimport { MorphIcon } from \"morphicons/astro\";\nimport { star } from \"morphicons/icons\";\n---\n\n```"
+  },
+  {
+    "page": "React Native",
+    "heading": "React Native",
+    "path": "/docs/frameworks/react-native",
+    "text": "Planned, drawn with react-native-svg and animated with Reanimated.\n\n\n```tsx\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/react-native\";\n\n```\n\nThe props match the React component.\nIcons draw with `react-native-svg`, and effects run on the UI thread through Reanimated's `useAnimatedProps`, driven by the same `effectFrame` function as the web.\nBoth are optional peer dependencies, so apps without effects don't need Reanimated.\nIt will need Metro with package `exports`, the default since React Native 0.79."
+  },
+  {
+    "page": "Vue",
+    "heading": "Vue",
+    "path": "/docs/frameworks/vue",
+    "text": "Planned, as a Vue 3 component.\n\n\n```vue\n<script setup lang=\"ts\">\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/vue\";\n</script>\n\n<template>\n</template>\n```\n\nThe props match the React component, and it works in Nuxt."
+  },
+  {
+    "page": "Svelte",
+    "heading": "Svelte",
+    "path": "/docs/frameworks/svelte",
+    "text": "Planned, as a Svelte 5 component.\n\n\n```svelte\n<script lang=\"ts\">\n  import { heart } from \"morphicons/icons\";\n  import MorphIcon from \"morphicons/svelte\";\n</script>\n\n```\n\nThe props match the React component, and it works in SvelteKit."
+  },
+  {
+    "page": "Solid",
+    "heading": "Solid",
+    "path": "/docs/frameworks/solid",
+    "text": "Planned, as a Solid component.\n\n\n```tsx\nimport { heart } from \"morphicons/icons\";\nimport { MorphIcon } from \"morphicons/solid\";\n\n```\n\nThe props match the React component, and it works in SolidStart."
+  },
+  {
+    "page": "Web component",
+    "heading": "Web component",
+    "path": "/docs/frameworks/web-component",
+    "text": "Planned, a <morph-icon> element for plain HTML, Angular and anything else.\n\n\n```html\n<script type=\"module\">\n  import { defineMorphIcon } from \"morphicons/element\";\n  defineMorphIcon();\n</script>\n\n<morph-icon name=\"heart\" fill weight=\"semibold\" label=\"Like\"></morph-icon>\n```\n\nAttributes match the React props.\nCall `element.play(\"bounce\")` to play an effect.\nBecause the element looks icons up by name, it bundles every icon; framework entry points stay tree-shaken."
+  },
+  {
+    "page": "MCP server",
+    "heading": "MCP server",
+    "path": "/docs/mcp",
+    "text": "Let AI coding agents search icons and get their SVG and code.\n\nmorphicons has a public [Model Context Protocol](https://modelcontextprotocol.io) server.\nAgents such as Claude Code, Cursor and VS Code can use it to find the right icon, look up the docs and write the code.\nIt is read-only and needs no account or key."
+  },
+  {
+    "page": "MCP server",
+    "heading": "Tools",
+    "path": "/docs/mcp#tools",
+    "text": "| Tool | Input | Returns |\n| --- | --- | --- |\n| `search_icons` | `query`, and optionally `limit` (up to 50) | Matching icon names and their tags. |\n| `get_icon` | `name`, and optionally `fill`, `enclosure`, `weight`, `strokes`, `strokeWidth`, `absoluteStrokeWidth` and `size` | The icon's SVG markup and React usage code. |\n| `search_docs` | `query`, and optionally `limit` (up to 10) | Matching sections of these docs, with their text and path. |"
+  },
+  {
+    "page": "MCP server",
+    "heading": "Hosted",
+    "path": "/docs/mcp#hosted",
+    "text": "The server runs at the `/mcp` path of this site, over Streamable HTTP.\nAdd it to Claude Code with:\n\n```bash\nclaude mcp add --transport http morphicons https://<this site>/mcp\n```"
+  },
+  {
+    "page": "MCP server",
+    "heading": "Local",
+    "path": "/docs/mcp#local",
+    "text": "To run it on your machine over stdio, use the npm package:\n\n```bash\nclaude mcp add morphicons -- npx -y morphicons-mcp\n```\n\nFor other clients, add the same command to their MCP settings:\n\n```json\n{\n  \"mcpServers\": {\n    \"morphicons\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"morphicons-mcp\"]\n    }\n  }\n}\n```"
+  }
+]
