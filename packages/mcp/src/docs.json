@@ -129,7 +129,7 @@
     "page": "MCP server",
     "heading": "Tools",
     "path": "/docs/mcp#tools",
-    "text": "| Tool | Input | Returns |\n| --- | --- | --- |\n| `search_icons` | `query`, and optionally `limit` (up to 50) | Matching icon names and their tags. |\n| `get_icon` | `name`, and optionally `fill` and `enclosure` | The icon's SVG markup and React usage code. |\n| `search_docs` | `query`, and optionally `limit` (up to 10) | Matching sections of these docs, with their text and path. |"
+    "text": "| Tool | Input | Returns |\n| --- | --- | --- |\n| `search_icons` | `query`, and optionally `limit` (up to 50) | Matching icon names and their tags. |\n| `get_icon` | `name`, and optionally `fill`, `enclosure`, `weight`, `strokes`, `strokeWidth`, `absoluteStrokeWidth` and `size` | The icon's SVG markup and React usage code. |\n| `search_docs` | `query`, and optionally `limit` (up to 10) | Matching sections of these docs, with their text and path. |"
   },
   {
     "page": "MCP server",
