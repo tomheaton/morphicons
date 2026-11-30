@@ -21,6 +21,7 @@ import {
   type ReactNode,
   useDeferredValue,
   useEffect,
+  useId,
   useMemo,
   useState,
 } from "react";
@@ -262,161 +263,208 @@ function Controls({
   state: EditorState;
   update: (patch: Partial<EditorState>) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const summary = [
+    state.fill ? "Fill" : "Outline",
+    state.enclosure,
+    state.strokeWidth === undefined
+      ? state.weight
+      : `${state.strokeWidth} stroke`,
+    state.mode !== "monochrome" && state.mode,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  // On phones the controls fold behind a summary button, so the icons stay near the top of the page.
   return (
-    <div className="grid grid-cols-1 gap-4 rounded-xl border bg-fd-card/50 p-4 sm:grid-cols-2 xl:grid-cols-3">
-      <Segmented
-        label="Style"
-        value={state.fill ? "fill" : "outline"}
-        options={[
-          { value: "outline", label: "Outline" },
-          { value: "fill", label: "Fill" },
-        ]}
-        onChange={(value) => update({ fill: value === "fill" })}
-      />
-      <Segmented<"none" | Enclosure>
-        label="Container"
-        value={state.enclosure ?? "none"}
-        options={[
-          { value: "none", label: "None" },
-          { value: "circle", label: "Circle" },
-          { value: "square", label: "Square" },
-        ]}
-        onChange={(value) =>
-          update({ enclosure: value === "none" ? undefined : value })
-        }
-      />
-      <Segmented<Scale>
-        label="Scale"
-        value={state.scale}
-        options={[
-          { value: "small", label: "S" },
-          { value: "medium", label: "M" },
-          { value: "large", label: "L" },
-        ]}
-        onChange={(scale) => update({ scale })}
-      />
-      <Segmented<Strokes>
-        label="Strokes"
-        value={state.strokes}
-        options={[
-          { value: "rounded", label: "Rounded" },
-          { value: "square", label: "Square" },
-        ]}
-        onChange={(strokes) => update({ strokes })}
-      />
-      <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
-        <label className="flex flex-col gap-1.5">
-          Weight
+    <div className="rounded-xl border bg-fd-card/50">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm sm:hidden"
+      >
+        <span>
+          <span className="font-medium">Customise</span>
+          <span className="ml-2 text-fd-muted-foreground capitalize">
+            {summary}
+          </span>
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </button>
+      <div
+        id={panelId}
+        className={`${open ? "grid" : "hidden"} grid-cols-1 gap-4 border-t p-4 sm:grid sm:grid-cols-2 sm:border-t-0 xl:grid-cols-3`}
+      >
+        <Segmented
+          label="Style"
+          value={state.fill ? "fill" : "outline"}
+          options={[
+            { value: "outline", label: "Outline" },
+            { value: "fill", label: "Fill" },
+          ]}
+          onChange={(value) => update({ fill: value === "fill" })}
+        />
+        <Segmented<"none" | Enclosure>
+          label="Container"
+          value={state.enclosure ?? "none"}
+          options={[
+            { value: "none", label: "None" },
+            { value: "circle", label: "Circle" },
+            { value: "square", label: "Square" },
+          ]}
+          onChange={(value) =>
+            update({ enclosure: value === "none" ? undefined : value })
+          }
+        />
+        <Segmented<Scale>
+          label="Scale"
+          value={state.scale}
+          options={[
+            { value: "small", label: "S" },
+            { value: "medium", label: "M" },
+            { value: "large", label: "L" },
+          ]}
+          onChange={(scale) => update({ scale })}
+        />
+        <Segmented<Strokes>
+          label="Strokes"
+          value={state.strokes}
+          options={[
+            { value: "rounded", label: "Rounded" },
+            { value: "square", label: "Square" },
+          ]}
+          onChange={(strokes) => update({ strokes })}
+        />
+        <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
+          <label className="flex flex-col gap-1.5">
+            Weight
+            <select
+              value={state.strokeWidth === undefined ? state.weight : "custom"}
+              onChange={(event) =>
+                update({
+                  weight: event.target.value as Weight,
+                  strokeWidth: undefined,
+                })
+              }
+              className={selectClass}
+            >
+              {WEIGHT_NAMES.map((weight) => (
+                <option key={weight} value={weight}>
+                  {weight}
+                </option>
+              ))}
+              {state.strokeWidth !== undefined && (
+                <option value="custom" disabled>
+                  Custom
+                </option>
+              )}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5">
+            Stroke width: {state.strokeWidth ?? WEIGHTS[state.weight]}
+            <input
+              type="range"
+              min={0.5}
+              max={4}
+              step={0.25}
+              value={state.strokeWidth ?? WEIGHTS[state.weight]}
+              onChange={(event) =>
+                update({ strokeWidth: Number(event.target.value) })
+              }
+              className="accent-fd-primary"
+            />
+          </label>
+        </div>
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
+          Rendering
           <select
-            value={state.strokeWidth === undefined ? state.weight : "custom"}
+            value={state.mode}
             onChange={(event) =>
-              update({
-                weight: event.target.value as Weight,
-                strokeWidth: undefined,
-              })
+              update({ mode: event.target.value as RenderingMode })
             }
             className={selectClass}
           >
-            {WEIGHT_NAMES.map((weight) => (
-              <option key={weight} value={weight}>
-                {weight}
-              </option>
-            ))}
-            {state.strokeWidth !== undefined && (
-              <option value="custom" disabled>
-                Custom
-              </option>
-            )}
+            <option value="monochrome">Monochrome</option>
+            <option value="hierarchical">Hierarchical</option>
+            <option value="palette">Palette</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1.5">
-          Stroke width: {state.strokeWidth ?? WEIGHTS[state.weight]}
-          <input
-            type="range"
-            min={0.5}
-            max={4}
-            step={0.25}
-            value={state.strokeWidth ?? WEIGHTS[state.weight]}
-            onChange={(event) =>
-              update({ strokeWidth: Number(event.target.value) })
-            }
-            className="accent-fd-primary"
-          />
-        </label>
-      </div>
-      <label className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
-        Rendering
-        <select
-          value={state.mode}
-          onChange={(event) =>
-            update({ mode: event.target.value as RenderingMode })
-          }
-          className={selectClass}
-        >
-          <option value="monochrome">Monochrome</option>
-          <option value="hierarchical">Hierarchical</option>
-          <option value="palette">Palette</option>
-        </select>
-      </label>
-      <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
-        <label className="flex flex-col gap-1.5">
-          Size: {state.size}px
-          <input
-            type="range"
-            min={16}
-            max={96}
-            step={4}
-            value={state.size}
-            onChange={(event) => update({ size: Number(event.target.value) })}
-            className="accent-fd-primary"
-          />
-        </label>
-        <label className="flex items-center gap-2 font-normal">
-          <input
-            type="checkbox"
-            checked={state.absoluteStrokeWidth}
-            onChange={(event) =>
-              update({ absoluteStrokeWidth: event.target.checked })
-            }
-            className="accent-fd-primary"
-          />
-          Keep stroke width as size changes
-        </label>
-      </div>
-      <div className="flex flex-col gap-2 text-xs font-medium text-fd-muted-foreground sm:col-span-2 xl:col-span-3">
-        <div className="flex items-center justify-between">
-          Colour
-          <button
-            type="button"
-            onClick={() => update(DEFAULT_STATE)}
-            className="rounded-md px-2 py-1 text-xs text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground"
-          >
-            Reset all
-          </button>
+        <div className="flex flex-col gap-1.5 text-xs font-medium text-fd-muted-foreground">
+          <label className="flex flex-col gap-1.5">
+            Size: {state.size}px
+            <input
+              type="range"
+              min={16}
+              max={96}
+              step={4}
+              value={state.size}
+              onChange={(event) => update({ size: Number(event.target.value) })}
+              className="accent-fd-primary"
+            />
+          </label>
+          <label className="flex items-center gap-2 font-normal">
+            <input
+              type="checkbox"
+              checked={state.absoluteStrokeWidth}
+              onChange={(event) =>
+                update({ absoluteStrokeWidth: event.target.checked })
+              }
+              className="accent-fd-primary"
+            />
+            Keep stroke width as size changes
+          </label>
         </div>
-        {state.mode === "palette" ? (
-          (["Primary", "Secondary", "Tertiary"] as const).map((role, index) => (
-            <div key={role} className="flex items-center gap-3">
-              <span className="w-20 shrink-0 font-normal">{role}</span>
-              <ColourPicker
-                label={role}
-                value={state.colors[index] ?? ""}
-                onChange={(value) => {
-                  const colors = [...state.colors] as EditorState["colors"];
-                  colors[index] = value;
-                  update({ colors });
-                }}
-              />
-            </div>
-          ))
-        ) : (
-          <ColourPicker
-            label="Colour"
-            value={state.color}
-            allowText
-            onChange={(color) => update({ color })}
-          />
-        )}
+        <div className="flex flex-col gap-2 text-xs font-medium text-fd-muted-foreground sm:col-span-2 xl:col-span-3">
+          <div className="flex items-center justify-between">
+            Colour
+            <button
+              type="button"
+              onClick={() => update(DEFAULT_STATE)}
+              className="rounded-md px-2 py-1 text-xs text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground"
+            >
+              Reset all
+            </button>
+          </div>
+          {state.mode === "palette" ? (
+            (["Primary", "Secondary", "Tertiary"] as const).map(
+              (role, index) => (
+                <div key={role} className="flex items-center gap-3">
+                  <span className="w-20 shrink-0 font-normal">{role}</span>
+                  <ColourPicker
+                    label={role}
+                    value={state.colors[index] ?? ""}
+                    onChange={(value) => {
+                      const colors = [...state.colors] as EditorState["colors"];
+                      colors[index] = value;
+                      update({ colors });
+                    }}
+                  />
+                </div>
+              ),
+            )
+          ) : (
+            <ColourPicker
+              label="Colour"
+              value={state.color}
+              allowText
+              onChange={(color) => update({ color })}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
